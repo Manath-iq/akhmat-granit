@@ -490,7 +490,10 @@ function openReel(index) {
   )
   const screen = $('.viewer .rink')
   const player = createPlayer(screen, icon)
-  releaseMedia = player.destroy
+  releaseMedia = () => {
+    player.destroy()
+    selectReel(index, true)
+  }
   function move(step) {
     index = (index + step + reels.length) % reels.length
     const reel = reels[index]
@@ -510,24 +513,124 @@ function openReel(index) {
 const strip = $('.reel-strip')
 strip.innerHTML = reels
   .map(
-    (reel) => `<button class="reel" aria-label="Смотреть: ${reel.title}, ${reel.time}">
-  <img loading="lazy" src="${media}reel-${reel.post}.webp" alt="">
-  <span>${icon('play')} ${reel.time}</span><b>${reel.title}</b></button>`,
+    (reel) => `<button class="reel" tabindex="-1">
+  <img loading="lazy" draggable="false" src="${media}reel-${reel.post}.webp" alt="">
+  <span>${reel.time}</span><i>${icon('play')}</i><b>${reel.title}</b></button>`,
   )
   .join('')
 const reelCards = $$('.reel')
-reelCards.forEach((card, i) => (card.onclick = () => openReel(i)))
-$('#reels .pager').hidden = false
-$$('#reels .pager button').forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      const stride = reelCards[1].offsetLeft - reelCards[0].offsetLeft
-      const end = strip.scrollWidth - strip.clientWidth
-      const next = Math.round(strip.scrollLeft / stride) + (i ? 1 : -1)
-      const left = i && strip.scrollLeft >= end - 2 ? 0 : !i && strip.scrollLeft <= 2 ? end : next * stride
-      strip.scrollTo({ left, behavior: reduced.matches ? 'instant' : 'smooth' })
-    }),
+// Preload even the offscreen posters as the carousel approaches the viewport.
+const posters = new IntersectionObserver(
+  ([entry]) => {
+    if (!entry.isIntersecting) return
+    for (const image of strip.querySelectorAll('img')) image.loading = 'eager'
+    posters.disconnect()
+  },
+  { rootMargin: '700px 0px' },
 )
+posters.observe(strip)
+const reelDots = document.createElement('div')
+reelDots.className = 'reel-dots'
+reelDots.innerHTML = reels.map((reel) => `<button aria-label="Выбрать: ${reel.title}"></button>`).join('')
+strip.after(reelDots)
+const count = reels.length
+const reelPosition = { value: 1 }
+let currentReel = 1
+// Keep the nearest copy of each card on a continuous loop, including while dragging.
+function distanceFromCenter(index) {
+  return gsap.utils.wrap(-count / 2, count / 2, index - reelPosition.value)
+}
+function drawReels() {
+  reelCards.forEach((card, i) => {
+    const distance = distanceFromCenter(i)
+    const d = Math.abs(distance)
+    // Each neighbour is 16% smaller. Integrate the scale to keep the gaps even.
+    const x = distance * (1.07 - 0.08 * d) * 100
+    card.style.transform = `translateX(${x - 50}%) scale(${1 - 0.16 * d})`
+    card.style.opacity = Math.max(0, 1 - d * 0.22 - Math.max(0, d - 2))
+    card.style.visibility = d >= 2.5 ? 'hidden' : 'visible'
+  })
+}
+function selectReel(index, focus = false) {
+  currentReel = gsap.utils.wrap(0, count, index)
+  const value = reelPosition.value + distanceFromCenter(currentReel)
+  gsap.killTweensOf(reelPosition)
+  if (reduced.matches || value === reelPosition.value) {
+    reelPosition.value = value
+    drawReels()
+  } else {
+    gsap.to(reelPosition, { value, duration: 0.48, ease: 'power3.out', onUpdate: drawReels })
+  }
+  reelCards.forEach((card, i) => {
+    const active = i === currentReel
+    const { title, time } = reels[i]
+    card.tabIndex = active ? 0 : -1
+    card.setAttribute('aria-current', String(active))
+    card.setAttribute(
+      'aria-label',
+      `${active ? 'Смотреть' : 'Выбрать'}: ${title}, ${time}, ${i + 1} из ${count}`,
+    )
+    reelDots.children[i].setAttribute('aria-current', String(active))
+  })
+  if (focus) reelCards[currentReel].focus({ preventScroll: true })
+}
+selectReel(currentReel)
+reelCards.forEach((card, i) => {
+  card.onclick = (event) => {
+    if (event.detail && dragged) return
+    if (i === currentReel) openReel(i)
+    else selectReel(i, true)
+  }
+  reelDots.children[i].onclick = () => selectReel(i)
+})
+$('#reels .pager').hidden = false
+$$('#reels .pager button').forEach((button, i) => {
+  button.onclick = () => selectReel(currentReel + (i ? 1 : -1))
+})
+$('#reels').onkeydown = (event) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+  event.preventDefault()
+  selectReel(currentReel + (event.key === 'ArrowLeft' ? -1 : 1), true)
+}
+let drag,
+  dragged = false
+strip.onpointerdown = (event) => {
+  if (!event.isPrimary || event.button !== 0) return
+  dragged = false
+  drag = { id: event.pointerId, start: event.clientX, width: reelCards[0].offsetWidth }
+}
+strip.onpointermove = (event) => {
+  if (drag?.id !== event.pointerId) return
+  const dx = drag.start - event.clientX
+  if (!dragged) {
+    if (Math.abs(dx) < 8) return
+    dragged = true
+    strip.setPointerCapture(event.pointerId)
+    gsap.killTweensOf(reelPosition)
+    drag.origin = reelPosition.value
+  }
+  reelPosition.value = drag.origin + dx / drag.width
+  drawReels()
+}
+strip.onpointerup = strip.onpointercancel = (event) => {
+  if (drag?.id !== event.pointerId) return
+  if (dragged) {
+    const delta = reelPosition.value - drag.origin
+    const steps = Math.abs(delta) > 0.14 ? Math.sign(delta) * Math.max(1, Math.round(Math.abs(delta))) : 0
+    selectReel(event.type === 'pointercancel' ? currentReel : Math.round(drag.origin) + steps)
+  }
+  drag = null
+}
+strip.onpointerleave = () => {
+  if (!dragged) drag = null
+}
+let lastWheel = -Infinity
+strip.onwheel = (event) => {
+  if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+  event.preventDefault()
+  if (event.timeStamp - lastWheel > 180) selectReel(currentReel + Math.sign(event.deltaX))
+  lastWheel = event.timeStamp
+}
 
 gsap.registerPlugin(ScrollTrigger)
 const motion = gsap.matchMedia()
@@ -613,14 +716,6 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     duration: 0.55,
     ease: 'power3.out',
     scrollTrigger: { trigger: '.playlist', start: 'top 92%', once: true },
-  })
-  gsap.from('.reel', {
-    y: 34,
-    opacity: 0.3,
-    duration: 0.65,
-    ease: 'power3.out',
-    stagger: 0.07,
-    scrollTrigger: { trigger: strip, start: 'top 92%', once: true },
   })
   document.fonts.ready.then(() => ScrollTrigger.refresh())
   return () => {

@@ -1914,29 +1914,42 @@ dialog::backdrop {
 }
 /* Club shorts */
 .reel-strip {
-  --gap: clamp(12px, 1.3vw, 26px);
-  display: flex;
-  gap: var(--gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  --card: 23%;
+  --fit: 2.44;
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.reel-strip:before {
+  content: '';
+  display: block;
+  width: var(--card);
+  aspect-ratio: 9/16;
 }
 .reel {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 50%;
   isolation: isolate;
   overflow: hidden;
-  scroll-snap-align: start;
-  flex: none;
-  width: calc((100% - 3 * var(--gap)) / 4);
-  aspect-ratio: 9/15;
-  border-radius: 12px;
+  width: var(--card);
+  height: 100%;
+  container-type: inline-size;
+  transition: none;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   text-align: left;
-  padding: clamp(16px, 1.7vw, 32px);
+  background: #0c3025;
+}
+.reel-strip:active,
+.reel:active {
+  cursor: grabbing;
 }
 .reel:focus-visible {
   outline-offset: -4px;
@@ -1948,60 +1961,112 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   z-index: -1;
-  object-fit: cover;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  object-fit: contain;
+  pointer-events: none;
 }
 .reel:after {
   content: '';
-  background: linear-gradient(#00190d42, transparent 35%, transparent 48%, #001910f5);
+  background: linear-gradient(#00190d42, transparent 35%, transparent 50%, #001910fa);
 }
 .reel span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
+  margin: 6cqi;
+  font-size: clamp(14px, 5.3cqi, 18px);
   font-weight: 550;
   background: #001b12d6;
   border-radius: 20px;
   padding: 7px 12px;
 }
-.reel svg {
-  width: 15px;
-  height: 15px;
-  color: var(--accent);
+.reel i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22cqi;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--base);
+  background: var(--accent);
+  box-shadow: 0 4px 20px #02130c40;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition:
+    opacity 0.2s,
+    transform 0.3s,
+    background-color 0.2s;
+}
+.reel[aria-current='true'] i {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.reel i svg {
+  width: 46%;
+  height: 46%;
+  margin-left: 5%;
 }
 .reel b {
-  font: 600 clamp(25px, 2.4vw, 48px)/1.13 var(--athletic);
+  margin: 7cqi 8cqi 9cqi;
+  font: 600 11.6cqi/1.13 var(--athletic);
   text-transform: uppercase;
   max-width: 100%;
   text-wrap: balance;
   transform: skew(-6deg);
 }
+.reel-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.reel-dots button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 44px;
+}
+.reel-dots button:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #ffffff60;
+  border-radius: 6px;
+  transition:
+    width 0.25s,
+    background-color 0.25s;
+}
+.reel-dots [aria-current='true']:before {
+  background: var(--accent);
+  width: 26px;
+}
 @media (hover: hover) {
-  .reel:hover img {
-    transform: scale(1.055);
+  .reel:hover i,
+  .reel-dots button:hover:before {
+    background: white;
   }
-  .reel:hover b {
+  .reel[aria-current='false']:hover b {
     color: var(--accent);
   }
 }
-@media (max-width: 1000px) {
-  .reel {
-    width: calc((100% - 2 * var(--gap)) / 3);
+@media (min-width: 681px) {
+  .reel-strip {
+    /* Fit the heading, full 9:16 poster and navigation on shorter screens. */
+    max-width: max(660px, calc((100svh - max(10vw, 90px) - 60px) * var(--fit)));
+    margin-inline: auto;
   }
 }
-@media (max-width: 760px) {
-  .reel {
-    width: 43%;
+@media (max-width: 1100px) and (max-aspect-ratio: 3/2), (max-width: 960px) {
+  .reel-strip {
+    --card: 35.3%;
+    --fit: 1.59;
   }
 }
-@media (max-width: 520px) {
-  .reel {
-    width: 70%;
-    padding: 20px;
+@media (max-width: 680px) {
+  .reel-strip {
+    --card: min(72%, 330px, max(215px, calc((100svh - 132px) * 9 / 16)));
+    margin-inline: calc(-1 * var(--gutter));
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
   }
-  .reel b {
-    font-size: clamp(25px, 7vw, 34px);
+  .reel:not([aria-current='true']) :is(b, span) {
+    opacity: 0;
   }
 }
 
