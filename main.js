@@ -1,6 +1,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { createPlayer } from './player.js'
 import schedule from './schedule.json'
 import players from './team.json'
 import { ranking, results } from './standings.json'
@@ -40,8 +41,9 @@ document.addEventListener('keydown', (e) => {
   }
 })
 
-function show(title, html) {
-  $('video').pause()
+function show(title, html, type = '') {
+  $('.rink video').pause()
+  dialog.className = type
   $('#dialog-title').textContent = title
   body.innerHTML = html
   lenis?.stop()
@@ -50,7 +52,14 @@ function show(title, html) {
   if (!reduced.matches)
     gsap.fromTo(dialog, { y: 18, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out' })
 }
-dialog.onclose = () => lenis?.start()
+let releaseMedia
+dialog.onclose = () => {
+  releaseMedia?.()
+  releaseMedia = null
+  dialog.onkeydown = null
+  body.replaceChildren()
+  lenis?.start()
+}
 $('.dialog-head button').onclick = () => dialog.close()
 dialog.onclick = (e) => {
   const box = dialog.getBoundingClientRect()
@@ -100,27 +109,25 @@ function renderMatch(step = 0) {
 }
 renderMatch()
 $$('[data-step]').forEach((button) => (button.onclick = () => renderMatch(Number(button.dataset.step))))
-function swipe(element, step) {
+function swipe(element, step, vertical = false) {
   let touch
   element.addEventListener(
     'touchstart',
     (e) => {
       touch = e.touches.length === 1 ? e.touches[0] : null
-      // Leave the native seek bar and fullscreen controls to the browser.
-      if (
-        touch &&
-        e.target.tagName === 'VIDEO' &&
-        (document.fullscreenElement || touch.clientY > e.target.getBoundingClientRect().bottom - 64)
-      )
-        touch = null
+      if (e.target.closest('.transport') || document.fullscreenElement) touch = null
     },
     { passive: true },
   )
+  element.addEventListener('touchcancel', () => {
+    touch = null
+  })
   element.addEventListener('touchend', (e) => {
     if (!touch) return
-    const delta = e.changedTouches[0].clientX - touch.clientX
-    if (Math.abs(delta) > 50 && Math.abs(e.changedTouches[0].clientY - touch.clientY) < 40)
-      step(-Math.sign(delta))
+    const dx = e.changedTouches[0].clientX - touch.clientX
+    const dy = e.changedTouches[0].clientY - touch.clientY
+    if (Math.abs(dx) > 50 && Math.abs(dy) < 40) step(-Math.sign(dx))
+    else if (vertical && Math.abs(dy) > 50 && Math.abs(dx) < 40) step(-Math.sign(dy))
     touch = null
   })
 }
@@ -183,7 +190,7 @@ $$('[data-calendar]').forEach(
       e.preventDefault()
       show(
         'Календарь матчей',
-        `<p>РХЛ · Январь — март 2027 · Время московское<br>Расписание на 30.12.2026. Сверяйте изменения <a class="source" style="margin:0" href="https://rhl.fhr.ru/teams/74/calendar/" target="_blank" rel="noopener">на сайте лиги</a>.</p>
+        `<p>РХЛ · Январь — март 2027 · МСК</p>
     <div class="filters"><button data-filter="all">Все матчи</button><button data-filter="home">Дома</button><button data-filter="away">На выезде</button></div><div class="events"></div>`,
       )
       listGames('all')
@@ -211,30 +218,74 @@ $('[data-roster]').onclick = (e) => {
   show(
     'Заявка на матч',
     `<p>25 декабря 2026 · Кондопога<br>МХК «Динамо-Карелия» 3:5 «Ахмат-Гранит»</p>${list}
-    <a class="source" href="https://rhl.fhr.ru/matchcenter/1432/905423/protocol/" target="_blank" rel="noopener">Протокол матча РХЛ</a>`,
+    <a class="more source" href="https://rhl.fhr.ru/matchcenter/1432/905423/protocol/" target="_blank" rel="noopener">Протокол матча РХЛ ${icon('arrow-right-up')}</a>`,
   )
 }
 const profiles = {
-  13: ['Нападающий · Капитан', 188, 88, 'Правый', 22, 5, 6, 14196],
-  17: ['Нападающий', 175, 70, 'Левый', 23, 1, 11, 13734],
-  88: ['Защитник', 183, 85, 'Левый', 13, 0, 1, 13633],
-  14: ['Нападающий', 171, 68, 'Левый', 10, 2, 2, 13760],
+  13: ['Нападающий · Капитан', 188, 88, 'Правый', 22, 5, 6],
+  17: ['Нападающий', 175, 70, 'Левый', 23, 1, 11],
+  88: ['Защитник', 183, 85, 'Левый', 13, 0, 1],
+  14: ['Нападающий', 171, 68, 'Левый', 10, 2, 2],
 }
-$$('[data-player]').forEach(
-  (card) =>
+function pager(label) {
+  return `<div class="pager"><button aria-label="Предыдущий ${label}">${icon('arrow-left')}</button>
+    <button aria-label="Следующий ${label}">${icon('arrow-right')}</button></div>`
+}
+function browse(element, move, vertical = false) {
+  swipe(element, move, vertical)
+  $$('dialog .pager button').forEach((button, i) => (button.onclick = () => move(i ? 1 : -1)))
+  dialog.onkeydown = (event) => {
+    if (event.target.tagName === 'INPUT' || document.fullscreenElement) return
+    const steps = { ArrowRight: 1, ArrowLeft: -1, ...(vertical && { ArrowUp: -1, ArrowDown: 1 }) }
+    if (steps[event.key]) {
+      event.preventDefault()
+      move(steps[event.key])
+    }
+  }
+}
+const cards = $$('[data-player]')
+function openProfile(index) {
+  show(
+    'Игрок',
+    `<div class="bio" aria-live="polite"></div>
+    <div class="profile-nav"><a class="more" target="_blank" rel="noopener">Профиль в РХЛ ${icon('arrow-right-up')}</a>${pager('игрок')}</div>`,
+    'profile',
+  )
+  const bio = $('.bio')
+  function move(step) {
+    index = (index + step + cards.length) % cards.length
+    const card = cards[index]
+    const p = players.find((p) => p.number === +card.dataset.player)
+    const [role, height, weight, grip, played, goals, assists] = profiles[p.number]
+    const [last, first] = p.name.split(' ')
+    $('#dialog-title').textContent = `#${p.number} ${first} ${last}`
+    $('.profile-nav a').href = playerUrl(p)
+    bio.innerHTML = `<div class="portrait">
+      <img src="${card.querySelector('img').src}" alt=""><b>${p.number}</b>
+      <h3><span>${first}</span>${last}</h3></div>
+      <div class="dossier"><strong>${role}</strong>
+      <dl><div><dt>Рост</dt><dd>${height} см</dd></div><div><dt>Вес</dt><dd>${weight} кг</dd></div><div><dt>Хват</dt><dd>${grip}</dd></div></dl>
+      <h4>РХЛ · Сезон 2026/27</h4>
+      <div class="totals"><span><b>${played}</b>Игры</span><span><b>${goals}</b>Голы</span><span><b>${assists}</b>Передачи</span><span><b>${goals + assists}</b>Очки</span></div></div>`
+    if (!reduced.matches) {
+      gsap.from('.portrait img', { scale: 1.07, duration: 0.55, ease: 'power3.out' })
+      gsap.from('.portrait b, .portrait h3, .dossier .totals span', {
+        x: (step || 1) * 18,
+        opacity: 0.2,
+        stagger: 0.035,
+        duration: 0.34,
+        ease: 'power3.out',
+      })
+    }
+  }
+  move(0)
+  browse(bio, move)
+}
+cards.forEach(
+  (card, index) =>
     (card.onclick = (e) => {
       e.preventDefault()
-      const p = players.find((p) => p.number === +card.dataset.player)
-      const [role, height, weight, grip, played, goals, assists, post] = profiles[p.number]
-      show(
-        `#${p.number} ${p.name}`,
-        `<div class="bio"><img src="${card.querySelector('img').src}" alt="ИИ-портрет: ${p.name}"><div>
-    <h3 class="subhead">${role}</h3><p>${height} см · ${weight} кг · ${grip.toLowerCase()} хват</p>
-    <p>РХЛ 2026/27 · На 25 декабря</p>
-    <div class="totals"><span><b>${played}</b>Игр</span><span><b>${goals}</b>Голы</span><span><b>${assists}</b>Передачи</span><span><b>${goals + assists}</b>Очки</span></div>
-    <a class="more" target="_blank" rel="noopener" href="${playerUrl(p)}">Профиль в РХЛ ${icon('arrow-right-up')}</a>
-    <a class="source" target="_blank" rel="noopener" href="https://t.me/mhcgranit/${post}">ИИ-портрет по фотографии клуба</a></div></div>`,
-      )
+      openProfile(index)
     }),
 )
 
@@ -335,7 +386,7 @@ const clips = [
   },
 ]
 const video = $('.rink video')
-const play = $('.play-clip')
+const broadcast = createPlayer($('.rink'), icon)
 let currentClip = 0
 $('.playlist').innerHTML = clips
   .map(
@@ -348,17 +399,10 @@ const playlist = $$('.clip')
 function selectClip(index, direction = 0) {
   currentClip = (index + clips.length) % clips.length
   const c = clips[currentClip]
-  video.pause()
-  video.controls = false
-  video.setAttribute('aria-label', c.title)
-  video.poster = `${media}clip-${c.post}.webp`
-  video.src = `${media}clip-${c.post}.mp4`
-  play.hidden = false
-  play.setAttribute('aria-label', `Смотреть: ${c.title}`)
+  broadcast.load(c, `${media}clip-${c.post}`)
   playlist.forEach((item, i) => item.setAttribute('aria-pressed', String(i === currentClip)))
   $('#video .position').textContent = `0${currentClip + 1} / 0${clips.length}`
-  $('.caption').innerHTML =
-    `<h3>${c.title}</h3><p>${c.detail}</p><a href="https://t.me/mhcgranit/${c.post}" target="_blank" rel="noopener">${c.date} 2026 · Telegram клуба ${icon('arrow-right-up')}</a>`
+  $('.caption').innerHTML = `<h3>${c.title}</h3><p>${c.detail}</p>`
   if (direction && !reduced.matches)
     gsap.fromTo(
       '.screen',
@@ -375,18 +419,8 @@ function startClip() {
     if (lenis) lenis.scrollTo(video, { offset: -18, immediate: true })
     else video.scrollIntoView({ block: 'center' })
   }
-  const focused = document.activeElement === play
-  play.hidden = true
-  video.controls = true
-  if (focused) video.focus({ preventScroll: true })
-  video.play().catch((error) => {
-    if (error.name === 'AbortError') return
-    play.hidden = false
-    play.setAttribute('aria-label', 'Попробовать снова')
-    $('.caption p').textContent = 'Видео не загрузилось. Попробуйте ещё раз или откройте запись в Telegram.'
-  })
+  broadcast.play()
 }
-play.onclick = startClip
 playlist.forEach(
   (item, i) =>
     (item.onclick = () => {
@@ -429,14 +463,69 @@ function readStory(index) {
       )
   }
   move(0)
-  swipe(article, move)
-  $$('dialog .pager button').forEach((button, i) => (button.onclick = () => move(i === 0 ? -1 : 1)))
+  browse(article, move)
 }
 stories.forEach(
   (link, i) =>
     (link.onclick = (e) => {
       e.preventDefault()
       readStory(i)
+    }),
+)
+
+const reels = [
+  { post: 12723, title: 'В форму за секунду', time: '0:08' },
+  { post: 12713, title: 'За кулисами медиадня', time: '0:24' },
+  { post: 13930, title: 'Вечер в Мурманске', time: '0:35' },
+  { post: 12712, title: 'Ещё один подход', time: '0:17' },
+  { post: 13929, title: 'Утро на выезде', time: '0:17' },
+  { post: 12714, title: 'Вся команда в кадре', time: '0:12' },
+]
+function openReel(index) {
+  show(
+    'Вне игры',
+    `<div class="rink"><video playsinline preload="none"></video></div>
+    <div class="reel-nav"><h3 aria-live="polite"></h3>${pager('ролик')}</div>`,
+    'viewer',
+  )
+  const screen = $('.viewer .rink')
+  const player = createPlayer(screen, icon)
+  releaseMedia = player.destroy
+  function move(step) {
+    index = (index + step + reels.length) % reels.length
+    const reel = reels[index]
+    $('.reel-nav h3').textContent = reel.title
+    player.load(reel, `${media}reel-${reel.post}`)
+    player.play()
+    if (step && !reduced.matches)
+      gsap.fromTo(
+        screen.querySelector('video'),
+        { yPercent: step * 9, opacity: 0.4 },
+        { yPercent: 0, opacity: 1, duration: 0.32, ease: 'power3.out', overwrite: true },
+      )
+  }
+  move(0)
+  browse(screen, move, true)
+}
+const strip = $('.reel-strip')
+strip.innerHTML = reels
+  .map(
+    (reel) => `<button class="reel" aria-label="Смотреть: ${reel.title}, ${reel.time}">
+  <img loading="lazy" src="${media}reel-${reel.post}.webp" alt="">
+  <span>${icon('play')} ${reel.time}</span><b>${reel.title}</b></button>`,
+  )
+  .join('')
+const reelCards = $$('.reel')
+reelCards.forEach((card, i) => (card.onclick = () => openReel(i)))
+$('#reels .pager').hidden = false
+$$('#reels .pager button').forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      const stride = reelCards[1].offsetLeft - reelCards[0].offsetLeft
+      const end = strip.scrollWidth - strip.clientWidth
+      const next = Math.round(strip.scrollLeft / stride) + (i ? 1 : -1)
+      const left = i && strip.scrollLeft >= end - 2 ? 0 : !i && strip.scrollLeft <= 2 ? end : next * stride
+      strip.scrollTo({ left, behavior: reduced.matches ? 'instant' : 'smooth' })
     }),
 )
 
@@ -524,6 +613,14 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     duration: 0.55,
     ease: 'power3.out',
     scrollTrigger: { trigger: '.playlist', start: 'top 92%', once: true },
+  })
+  gsap.from('.reel', {
+    y: 34,
+    opacity: 0.3,
+    duration: 0.65,
+    ease: 'power3.out',
+    stagger: 0.07,
+    scrollTrigger: { trigger: strip, start: 'top 92%', once: true },
   })
   document.fonts.ready.then(() => ScrollTrigger.refresh())
   return () => {

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#031910" />
     <meta
       name="description"
-      content="МХК «Ахмат-Гранит», Грозный. Календарь РХЛ 2026/27, команда, статистика и новости. Неофициальный проект для болельщиков."
+      content="МХК «Ахмат-Гранит», Грозный. Календарь РХЛ 2026/27, состав команды, турнирная таблица, новости и видео клуба."
     />
     <title>МХК «Ахмат-Гранит» — Грозный | РХЛ 2026/27</title>
     <link rel="icon" href="/media/crest.svg" />
@@ -138,7 +138,7 @@
           <div class="players">
             <a class="player" href="https://rhl.fhr.ru/players/42719/" data-player="13"
               ><img loading="lazy" src="/media/player-13.webp" alt="" /><b>13</b>
-              <div><small>Нападающий · Капитан</small>Рашид Тесаев</div></a
+              <div><small>Капитан</small>Рашид Тесаев</div></a
             >
             <a class="player" href="https://rhl.fhr.ru/players/46871/" data-player="17"
               ><img loading="lazy" src="/media/player-17.webp" alt="" /><b>17</b>
@@ -153,10 +153,6 @@
               <div><small>Нападающий</small>Артём Дерябин</div></a
             >
           </div>
-          <p class="credit">
-            ИИ-портреты по <a href="https://t.me/mhcgranit">фотографиям клуба</a> · Заявка на 25 декабря 2026
-            года
-          </p>
         </div>
       </section>
       <section id="standings" class="block light" aria-labelledby="standings-title">
@@ -183,22 +179,25 @@
                   <tr>
                     <th scope="col" aria-label="Место">№</th>
                     <th scope="col">Клуб</th>
-                    <th scope="col" aria-label="Игры">И</th>
-                    <th scope="col" aria-label="Победы">В</th>
-                    <th scope="col" aria-label="Поражения">П</th>
+                    <th scope="col" title="Игры" aria-label="Игры">И</th>
+                    <th scope="col" title="Победы с учётом овертаймов и буллитов" aria-label="Победы">В</th>
+                    <th scope="col" title="Поражения с учётом овертаймов и буллитов" aria-label="Поражения">
+                      П
+                    </th>
                     <th scope="col" class="goals">Шайбы</th>
-                    <th scope="col" class="form" aria-label="Последние пять игр">Форма</th>
-                    <th scope="col" aria-label="Очки">О</th>
+                    <th
+                      scope="col"
+                      class="form"
+                      title="Последние пять игр, последняя справа"
+                      aria-label="Последние пять игр"
+                    >
+                      Форма
+                    </th>
+                    <th scope="col" title="Очки" aria-label="Очки">О</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
-              <p class="legend">
-                И — игры, В — победы, П — поражения, О — очки. Учтены овертаймы и буллиты.<span class="form">
-                  Форма — последние пять игр, самая свежая справа.</span
-                >
-                Данные на 30.12.2026.
-              </p>
             </div>
             <aside aria-label="Ахмат-Гранит в сезоне 2026/27">
               <div class="season"></div>
@@ -233,9 +232,6 @@
                   poster="/media/clip-14184.webp"
                   src="/media/clip-14184.mp4"
                 ></video>
-                <button class="play-clip" hidden aria-label="Смотреть видео">
-                  <svg><use href="/media/icons.svg#play" /></svg>
-                </button>
               </div>
               <div class="caption" aria-live="polite" aria-atomic="true"></div>
             </div>
@@ -273,6 +269,23 @@
           ></a>
         </div>
       </section>
+      <section id="reels" class="block" aria-labelledby="reels-title" aria-roledescription="карусель">
+        <div class="wrap">
+          <div class="heading">
+            <h2 id="reels-title">Вне игры</h2>
+            <div class="pager" hidden>
+              <button aria-label="Назад по ленте">
+                <svg><use href="/media/icons.svg#arrow-left" /></svg>
+              </button>
+              <button aria-label="Вперёд по ленте">
+                <svg><use href="/media/icons.svg#arrow-right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="reel-strip" role="group" aria-label="Короткие видео команды"></div>
+          <noscript><a class="more" href="https://t.me/mhcgranit/12723">Смотреть в Telegram</a></noscript>
+        </div>
+      </section>
       <section id="club" class="block">
         <div class="wrap">
           <img src="/media/crest.svg" alt="" loading="lazy" width="148" height="148" />
@@ -291,11 +304,14 @@
       </section>
     </main>
     <footer class="wrap">
-      <span
-        >Неофициальный проект · Сезон 2026/27<br />Данные на 30.12.2026 ·
-        <a href="https://rhl.fhr.ru/teams/74/">РХЛ</a> и
-        <a href="https://t.me/mhcgranit">пресс-служба клуба</a></span
-      >
+      <div class="links">
+        <a href="https://vk.ru/mhc_granit" target="_blank" rel="noopener" aria-label="ВКонтакте"
+          ><svg><use href="/media/icons.svg#vk" /></svg
+        ></a>
+        <a href="https://t.me/mhcgranit" target="_blank" rel="noopener" aria-label="Telegram"
+          ><svg><use href="/media/icons.svg#telegram" /></svg
+        ></a>
+      </div>
       <a class="more" href="#home"
         >Наверх <svg><use href="/media/icons.svg#arrow-up" /></svg
       ></a>
@@ -304,7 +320,7 @@
       <div class="dialog-head">
         <h2 id="dialog-title"></h2>
         <button aria-label="Закрыть" autofocus>
-          <svg><use href="/media/icons.svg#close-circle" /></svg>
+          <svg><use href="/media/icons.svg#close" /></svg>
         </button>
       </div>
       <div class="dialog-body"></div>
