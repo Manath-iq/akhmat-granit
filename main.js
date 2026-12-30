@@ -27,10 +27,14 @@ let lenis
 
 function toggleMenu(open) {
   menu.setAttribute('aria-expanded', String(open))
-  menu.innerHTML = icon(open ? 'close-circle' : 'hamburger-menu')
+  menu.querySelector('use').setAttribute('href', media + 'icons.svg#' + (open ? 'close-circle' : 'hamburger-menu'))
   $('nav').classList.toggle('open', open)
 }
-menu.onclick = () => toggleMenu(menu.getAttribute('aria-expanded') === 'false')
+menu.onclick = () => {
+  const open = menu.getAttribute('aria-expanded') === 'false'
+  toggleMenu(open)
+  if (open) $('nav a').focus({ preventScroll: true })
+}
 document.addEventListener('click', (e) => {
   if (!menu.contains(e.target) && $('nav').classList.contains('open')) toggleMenu(false)
 })
@@ -46,6 +50,10 @@ function show(title, html, type = '') {
   dialog.className = type
   $('#dialog-title').textContent = title
   body.innerHTML = html
+  if ($('nav').classList.contains('open')) {
+    toggleMenu(false)
+    menu.focus({ preventScroll: true })
+  }
   lenis?.stop()
   dialog.showModal()
   dialog.scrollTop = 0
@@ -91,8 +99,7 @@ function renderMatch(step = 0) {
           ? 'Домашний матч'
           : 'Выездной матч'
   fixture.href = matchUrl(game)
-  fixture.target = '_blank'
-  fixture.rel = 'noopener'
+  fixture.setAttribute('aria-haspopup', 'dialog')
   fixture.innerHTML = `<span class="match-info"><span class="match-label">${title}</span>
     <strong>${dateText(game)}<i></i>${timeText(game)} <small>МСК</small></strong>
     <span class="arena">${icon('map-point')} ${game.city}, ${game.arena}</span></span>
@@ -133,11 +140,30 @@ function swipe(element, step, vertical = false) {
 }
 swipe(fixture, renderMatch)
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) renderMatch()
+  if (!document.hidden) {
+    renderMatch()
+    renderHomeGames()
+  }
 })
 
 function downloadGame(game) {
   const stamp = (date) => new Date(date).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+  // RFC 5545 limits unfolded content to 75 octets per physical line.
+  const encoder = new TextEncoder()
+  function fold(line) {
+    let bytes = 0
+    let result = ''
+    for (const char of line) {
+      const length = encoder.encode(char).length
+      if (bytes + length > 75) {
+        result += '\r\n '
+        bytes = 1
+      }
+      result += char
+      bytes += length
+    }
+    return result
+  }
   const data = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -153,7 +179,7 @@ function downloadGame(game) {
     'END:VEVENT',
     'END:VCALENDAR',
     '',
-  ].join('\r\n')
+  ].map(fold).join('\r\n')
   const link = document.createElement('a')
   link.download = `akhmat-${game.date.slice(0, 10)}.ics`
   link.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar;charset=utf-8' }))
@@ -193,33 +219,93 @@ $$('[data-calendar]').forEach(
         `<p>РХЛ · Январь — март 2027 · МСК</p>
     <div class="filters"><button data-filter="all">Все матчи</button><button data-filter="home">Дома</button><button data-filter="away">На выезде</button></div><div class="events"></div>`,
       )
-      listGames('all')
+      listGames(link.dataset.calendar || 'all')
       $$('[data-filter]').forEach((button) => (button.onclick = () => listGames(button.dataset.filter)))
     }),
 )
 
+function renderHomeGames() {
+  const upcoming = games.filter((game) => game.home === homeId && Date.parse(game.date) > Date.now())
+  $('.home-games').innerHTML = upcoming.slice(0, 3).map((game) =>
+    `<button data-game="${game.id}">
+      <time datetime="${game.date}">${dateText(game)}<small>${timeText(game)} МСК</small></time>
+      <img src="${crest(game.away)}" alt="">
+      <span>${teams[game.away].name}<small>${teams[game.away].place}</small></span>
+      ${icon('arrow-right')}
+    </button>`
+  ).join('') || '<p>Даты следующих домашних игр появятся в календаре РХЛ.</p>'
+  $$('[data-game]').forEach((button) => {
+    button.onclick = () => openGame(games.find((game) => game.id === +button.dataset.game))
+  })
+}
+renderHomeGames()
+
+function openGame(game) {
+  const [host, guest] = [game.home, game.away].map((id) => ranking.find((team) => team.id === id))
+  const upcoming = Date.parse(game.date) > Date.now()
+  const date = new Date(game.date).toLocaleDateString('ru-RU', {
+    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow',
+  })
+  const stats = [
+    ['Место на Западе', 'rank'],
+    ['Игры', 'played'],
+    ['Шайбы', 'goals'],
+    ['Очки', 'points'],
+  ]
+  show(
+    upcoming ? (game.home === homeId ? 'Домашний матч' : 'Выездной матч') : 'Матч РХЛ',
+    `<div class="game-details">
+      <p>${date} · ${timeText(game)} МСК<br>${game.city}, ${game.arena}</p>
+      <div class="final-score">${side(game.home)}<strong>VS</strong>${side(game.away)}</div>
+      <div class="comparison">
+        ${stats.map(([name, key]) => `<div><b>${String(host[key]).replace('-', ':')}</b>${name}<b>${String(guest[key]).replace('-', ':')}</b></div>`).join('')}
+      </div>
+      <div class="game-actions">
+        ${upcoming ? `<button class="cta" data-save="${game.id}">В календарь ${icon('calendar-plus')}</button>` : ''}
+        <a class="more" target="_blank" rel="noopener" href="${matchUrl(game)}">Матч в РХЛ ${icon('arrow-right-up')}</a>
+      </div>
+    </div>`,
+  )
+  if (upcoming) $('dialog [data-save]').onclick = () => downloadGame(game)
+}
+fixture.onclick = (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  openGame(games[selected])
+}
+
+function listRoster(lineupOnly) {
+  const game = results.find((game) => game.lineup)
+  const squad = lineupOnly ? players.filter((p) => game.lineup.includes(p.id)) : players
+  const groups = ['Вратари', 'Защитники', 'Нападающие']
+  const list = groups.map((role) => {
+    const members = squad.filter((p) => p.role === role).sort((a, b) => a.number - b.number)
+    return `<h3 class="subhead">${role} · ${members.length}</h3>` +
+      members.map((p) =>
+        `<a class="roster-row" target="_blank" rel="noopener" href="${playerUrl(p)}">
+          <b>#${p.number}</b>${p.name}${icon('arrow-right-up')}</a>`
+      ).join('')
+  }).join('')
+  $('.roster').innerHTML = lineupOnly
+    ? `<p>${dateText(game)} 2026 · Кондопога<br>${teams[game.home].name} ${game.score} ${teams[game.away].name}</p>${list}
+      <a class="more source" href="${matchUrl(game)}protocol/" target="_blank" rel="noopener">Протокол матча РХЛ ${icon('arrow-right-up')}</a>`
+    : `<p>РХЛ 2026/27 · Игроков в составе — ${squad.length}<br>Капитан — Рашид Тесаев</p>${list}
+      <a class="more source" href="${$('[data-roster]').href}" target="_blank" rel="noopener">Состав в РХЛ ${icon('arrow-right-up')}</a>`
+  $$('[data-squad]').forEach((button) =>
+    button.setAttribute('aria-pressed', String((button.dataset.squad === 'lineup') === lineupOnly)),
+  )
+}
 $('[data-roster]').onclick = (e) => {
   e.preventDefault()
-  const groups = ['Вратари', 'Защитники', 'Нападающие']
-  const list = groups
-    .map(
-      (role) =>
-        `<h3 class="subhead">${role}</h3>` +
-        players
-          .filter((p) => p.role === role)
-          .sort((a, b) => a.number - b.number)
-          .map(
-            (p) =>
-              `<a class="roster-row" target="_blank" rel="noopener" href="${playerUrl(p)}"><b>#${p.number}</b>${p.name}${icon('arrow-right-up')}</a>`,
-          )
-          .join(''),
-    )
-    .join('')
   show(
-    'Заявка на матч',
-    `<p>25 декабря 2026 · Кондопога<br>МХК «Динамо-Карелия» 3:5 «Ахмат-Гранит»</p>${list}
-    <a class="more source" href="https://rhl.fhr.ru/matchcenter/1432/905423/protocol/" target="_blank" rel="noopener">Протокол матча РХЛ ${icon('arrow-right-up')}</a>`,
+    'Состав команды',
+    `<div class="filters">
+      <button data-squad="all">Весь состав</button>
+      <button data-squad="lineup">Заявка на матч</button>
+    </div><div class="roster"></div>`,
   )
+  listRoster(false)
+  $$('[data-squad]').forEach((button) => (button.onclick = () => listRoster(button.dataset.squad === 'lineup')))
 }
 const profiles = {
   13: ['Нападающий · Капитан', 188, 88, 'Правый', 22, 5, 6],
@@ -311,7 +397,8 @@ function renderRanking(button, animate = true) {
       <td class="goals">${team.goals.replace('-', ':')}</td><td class="form">${form}</td><td>${team.points}</td></tr>`
     })
     .join('')
-  if (animate && !reduced.matches)
+  if (animate && !reduced.matches) {
+    ScrollTrigger.refresh()
     gsap.from(list.rows, {
       opacity: 0.45,
       x: -10,
@@ -319,6 +406,7 @@ function renderRanking(button, animate = true) {
       stagger: { amount: 0.22 },
       ease: 'power2.out',
     })
+  }
 }
 function renderSeason() {
   const club = ranking.find((t) => t.id === homeId)
