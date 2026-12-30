@@ -1,0 +1,383 @@
+{
+  "ranking": [
+    {
+      "id": 566,
+      "name": "ХК Сокол ЧР",
+      "conference": "east",
+      "rank": 1,
+      "played": 24,
+      "wins": 18,
+      "losses": 6,
+      "goals": "104-65",
+      "points": 37,
+      "form": "ВВПВВ"
+    },
+    {
+      "id": 573,
+      "name": "ХК ЭкоНива-Бобров",
+      "conference": "east",
+      "rank": 2,
+      "played": 24,
+      "wins": 18,
+      "losses": 6,
+      "goals": "96-48",
+      "points": 37,
+      "form": "ВВВВВ"
+    },
+    {
+      "id": 565,
+      "name": "Протон",
+      "conference": "east",
+      "rank": 3,
+      "played": 24,
+      "wins": 17,
+      "losses": 7,
+      "goals": "92-73",
+      "points": 36,
+      "form": "ВВВПВ"
+    },
+    {
+      "id": 572,
+      "name": "ХК Самара",
+      "conference": "east",
+      "rank": 4,
+      "played": 24,
+      "wins": 17,
+      "losses": 7,
+      "goals": "93-57",
+      "points": 35,
+      "form": "ВПВВВ"
+    },
+    {
+      "id": 552,
+      "name": "Калужские Ракеты",
+      "conference": "west",
+      "rank": 1,
+      "played": 24,
+      "wins": 17,
+      "losses": 7,
+      "goals": "93-55",
+      "points": 35,
+      "form": "ВВПВВ"
+    },
+    {
+      "id": 561,
+      "name": "МХК Рязань-ВДВ",
+      "conference": "east",
+      "rank": 5,
+      "played": 24,
+      "wins": 16,
+      "losses": 8,
+      "goals": "87-58",
+      "points": 34,
+      "form": "ВПППП"
+    },
+    {
+      "id": 551,
+      "name": "Дизелист",
+      "conference": "east",
+      "rank": 6,
+      "played": 24,
+      "wins": 16,
+      "losses": 8,
+      "goals": "95-56",
+      "points": 34,
+      "form": "ВВВВП"
+    },
+    {
+      "id": 550,
+      "name": "Витязь-Подольск",
+      "conference": "west",
+      "rank": 2,
+      "played": 24,
+      "wins": 15,
+      "losses": 9,
+      "goals": "97-62",
+      "points": 34,
+      "form": "ПВВВВ"
+    },
+    {
+      "id": 555,
+      "name": "Металлург Чп",
+      "conference": "west",
+      "rank": 3,
+      "played": 24,
+      "wins": 14,
+      "losses": 10,
+      "goals": "87-63",
+      "points": 32,
+      "form": "ППВПВ"
+    },
+    {
+      "id": 553,
+      "name": "Красная Машина Академия",
+      "conference": "west",
+      "rank": 4,
+      "played": 24,
+      "wins": 14,
+      "losses": 10,
+      "goals": "64-69",
+      "points": 30,
+      "form": "ВВППП"
+    },
+    {
+      "id": 567,
+      "name": "Тверичи-СШОР",
+      "conference": "west",
+      "rank": 5,
+      "played": 26,
+      "wins": 14,
+      "losses": 12,
+      "goals": "73-75",
+      "points": 30,
+      "form": "ПВПВВ"
+    },
+    {
+      "id": 549,
+      "name": "Ахмат-Гранит",
+      "conference": "west",
+      "rank": 6,
+      "played": 24,
+      "wins": 14,
+      "losses": 10,
+      "goals": "70-66",
+      "points": 29,
+      "form": "ВВВВВ"
+    },
+    {
+      "id": 548,
+      "name": "Арктика",
+      "conference": "west",
+      "rank": 7,
+      "played": 24,
+      "wins": 12,
+      "losses": 12,
+      "goals": "81-75",
+      "points": 28,
+      "form": "ВПППП"
+    },
+    {
+      "id": 569,
+      "name": "ХК Брянск",
+      "conference": "west",
+      "rank": 8,
+      "played": 24,
+      "wins": 13,
+      "losses": 11,
+      "goals": "79-70",
+      "points": 27,
+      "form": "ПВПВВ"
+    },
+    {
+      "id": 558,
+      "name": "МХК Ермак",
+      "conference": "east",
+      "rank": 7,
+      "played": 22,
+      "wins": 13,
+      "losses": 9,
+      "goals": "82-67",
+      "points": 27,
+      "form": "ПППВВ"
+    },
+    {
+      "id": 559,
+      "name": "МХК Кристалл С",
+      "conference": "east",
+      "rank": 8,
+      "played": 24,
+      "wins": 12,
+      "losses": 12,
+      "goals": "76-78",
+      "points": 26,
+      "form": "ППППВ"
+    },
+    {
+      "id": 562,
+      "name": "МХК Тамбов",
+      "conference": "east",
+      "rank": 9,
+      "played": 24,
+      "wins": 9,
+      "losses": 15,
+      "goals": "74-83",
+      "points": 22,
+      "form": "ПВППП"
+    },
+    {
+      "id": 570,
+      "name": "ХК Динамо-576",
+      "conference": "west",
+      "rank": 9,
+      "played": 26,
+      "wins": 10,
+      "losses": 16,
+      "goals": "64-79",
+      "points": 22,
+      "form": "ППВПВ"
+    },
+    {
+      "id": 568,
+      "name": "Факел Ямал",
+      "conference": "west",
+      "rank": 10,
+      "played": 22,
+      "wins": 9,
+      "losses": 13,
+      "goals": "52-60",
+      "points": 21,
+      "form": "ВПВВП"
+    },
+    {
+      "id": 556,
+      "name": "МХК Белгород",
+      "conference": "east",
+      "rank": 10,
+      "played": 28,
+      "wins": 9,
+      "losses": 19,
+      "goals": "86-117",
+      "points": 20,
+      "form": "ВВППП"
+    },
+    {
+      "id": 563,
+      "name": "Полёт",
+      "conference": "west",
+      "rank": 11,
+      "played": 24,
+      "wins": 9,
+      "losses": 15,
+      "goals": "63-94",
+      "points": 19,
+      "form": "ППППП"
+    },
+    {
+      "id": 554,
+      "name": "Ленинградец",
+      "conference": "west",
+      "rank": 12,
+      "played": 22,
+      "wins": 8,
+      "losses": 14,
+      "goals": "71-89",
+      "points": 18,
+      "form": "ПВПВВ"
+    },
+    {
+      "id": 557,
+      "name": "МХК Динамо-Карелия",
+      "conference": "west",
+      "rank": 13,
+      "played": 24,
+      "wins": 7,
+      "losses": 17,
+      "goals": "53-90",
+      "points": 15,
+      "form": "ВПППП"
+    },
+    {
+      "id": 564,
+      "name": "Прогресс",
+      "conference": "east",
+      "rank": 11,
+      "played": 24,
+      "wins": 5,
+      "losses": 19,
+      "goals": "58-95",
+      "points": 14,
+      "form": "ППППП"
+    },
+    {
+      "id": 571,
+      "name": "ХК Краснодар",
+      "conference": "east",
+      "rank": 12,
+      "played": 16,
+      "wins": 3,
+      "losses": 13,
+      "goals": "40-57",
+      "points": 7,
+      "form": "ВПППП"
+    },
+    {
+      "id": 560,
+      "name": "МХК Ростов",
+      "conference": "east",
+      "rank": 13,
+      "played": 26,
+      "wins": 1,
+      "losses": 25,
+      "goals": "47-176",
+      "points": 3,
+      "form": "ППППП"
+    }
+  ],
+  "results": [
+    {
+      "id": 905423,
+      "date": "2026-12-25",
+      "home": 557,
+      "away": 549,
+      "score": "3:5",
+      "extra": null,
+      "periods": [
+        "0:1",
+        "1:3",
+        "2:1"
+      ]
+    },
+    {
+      "id": 905420,
+      "date": "2026-12-24",
+      "home": 557,
+      "away": 549,
+      "score": "0:5",
+      "extra": null,
+      "periods": [
+        "0:3",
+        "0:2",
+        "0:0"
+      ]
+    },
+    {
+      "id": 905407,
+      "date": "2026-12-21",
+      "home": 548,
+      "away": 549,
+      "score": "1:2",
+      "extra": null,
+      "periods": [
+        "0:0",
+        "0:2",
+        "1:0"
+      ]
+    },
+    {
+      "id": 905400,
+      "date": "2026-12-20",
+      "home": 548,
+      "away": 549,
+      "score": "2:3",
+      "extra": "Б",
+      "periods": [
+        "0:0",
+        "1:1",
+        "1:1"
+      ]
+    },
+    {
+      "id": 905358,
+      "date": "2026-12-08",
+      "home": 549,
+      "away": 550,
+      "score": "4:1",
+      "extra": null,
+      "periods": [
+        "0:1",
+        "1:0",
+        "3:0"
+      ]
+    }
+  ]
+}

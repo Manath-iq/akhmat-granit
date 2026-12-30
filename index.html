@@ -9,7 +9,7 @@
       content="МХК «Ахмат-Гранит», Грозный. Календарь РХЛ 2026/27, команда, статистика и новости. Неофициальный проект для болельщиков."
     />
     <title>МХК «Ахмат-Гранит» — Грозный | РХЛ 2026/27</title>
-    <link rel="icon" href="/media/549.png" />
+    <link rel="icon" href="/media/crest.svg" />
     <link rel="stylesheet" href="./style.css" />
     <noscript
       ><style>
@@ -27,7 +27,8 @@
             position: static;
             width: 100%;
             padding: 0;
-            gap: 0;
+            gap: 0 12px;
+            flex-wrap: wrap;
             justify-content: space-between;
             box-shadow: none;
             background: transparent;
@@ -54,13 +55,15 @@
         </div>
         <header class="wrap">
           <a class="brand" href="#home" aria-label="Ахмат-Гранит, на главную">
-            <img width="68" height="68" src="/media/549.png" alt="" />
+            <img width="68" height="68" src="/media/crest.svg" alt="" />
             <span>Ахмат-Гранит<small>Грозный</small></span>
           </a>
           <nav id="navigation" aria-label="Основное меню">
             <a href="#home" aria-current="page">Главная</a>
             <a href="https://rhl.fhr.ru/teams/74/calendar/" data-calendar>Матчи</a>
             <a href="#team">Команда</a>
+            <a href="#standings">Таблица</a>
+            <a href="#video">Видео</a>
             <a href="#news">Новости</a>
             <a href="#club">Клуб</a>
           </nav>
@@ -88,12 +91,7 @@
             <a class="cta" href="https://rhl.fhr.ru/teams/74/calendar/" data-calendar
               >Календарь матчей <svg><use href="/media/icons.svg#arrow-right-up" /></svg
             ></a>
-            <a
-              class="watch"
-              href="https://t.me/mhcgranit/14194"
-              target="_blank"
-              rel="noopener"
-              aria-label="Смотреть видео клуба в Telegram"
+            <a class="watch" href="#video" aria-label="Смотреть видео клуба"
               ><span
                 ><svg><use href="/media/icons.svg#play" /></svg></span
               >Видео клуба</a
@@ -113,7 +111,7 @@
               ><span class="arena">Грозный, «Ахмат-Арена»</span></span
             >
             <span class="rivals"
-              ><span class="side"><img src="/media/549.png" alt="" /><b>Ахмат-Гранит</b></span
+              ><span class="side"><img src="/media/crest.svg" alt="" /><b>Ахмат-Гранит</b></span
               ><span class="vs">VS</span
               ><span class="side"><img src="/media/557.png" alt="" /><b>Динамо-Карелия</b></span></span
             >
@@ -139,25 +137,115 @@
           </div>
           <div class="players">
             <a class="player" href="https://rhl.fhr.ru/players/42719/" data-player="13"
-              ><img loading="lazy" src="/media/14196.webp" alt="" /><b>13</b>
+              ><img loading="lazy" src="/media/player-13.webp" alt="" /><b>13</b>
               <div><small>Нападающий · Капитан</small>Рашид Тесаев</div></a
             >
             <a class="player" href="https://rhl.fhr.ru/players/46871/" data-player="17"
-              ><img loading="lazy" src="/media/13734.webp" alt="" /><b>17</b>
+              ><img loading="lazy" src="/media/player-17.webp" alt="" /><b>17</b>
               <div><small>Нападающий</small>Арсений Ткаченко</div></a
             >
             <a class="player" href="https://rhl.fhr.ru/players/45240/" data-player="88"
-              ><img loading="lazy" src="/media/13633.webp" alt="" /><b>88</b>
+              ><img loading="lazy" src="/media/player-88.webp" alt="" /><b>88</b>
               <div><small>Защитник</small>Никита Солдатов</div></a
             >
             <a class="player" href="https://rhl.fhr.ru/players/47054/" data-player="14"
-              ><img loading="lazy" src="/media/13760.webp" alt="" /><b>14</b>
+              ><img loading="lazy" src="/media/player-14.webp" alt="" /><b>14</b>
               <div><small>Нападающий</small>Артём Дерябин</div></a
             >
           </div>
           <p class="credit">
-            Фото: <a href="https://t.me/mhcgranit">МХК «Ахмат-Гранит»</a> · Заявка на 25 декабря 2026 года
+            ИИ-портреты по <a href="https://t.me/mhcgranit">фотографиям клуба</a> · Заявка на 25 декабря 2026
+            года
           </p>
+        </div>
+      </section>
+      <section id="standings" class="block light" aria-labelledby="standings-title">
+        <div class="wrap">
+          <div class="heading">
+            <h2 id="standings-title">Турнирная таблица</h2>
+            <a class="more" href="https://rhl.fhr.ru/standings/" target="_blank" rel="noopener"
+              >РХЛ 2026/27 <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+            ></a>
+          </div>
+          <noscript
+            >На 30 декабря «Ахмат-Гранит» занимает 6-е место на Западе. 29 очков в 24 матчах. Полная таблица
+            доступна по ссылке на РХЛ.</noscript
+          >
+          <div class="league-grid" hidden>
+            <div class="ranking">
+              <div class="division" role="group" aria-label="Турнирная таблица">
+                <button data-division="west" aria-pressed="true">Запад</button>
+                <button data-division="east" aria-pressed="false">Восток</button>
+                <button data-division="league" aria-pressed="false">Вся лига</button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col" aria-label="Место">№</th>
+                    <th scope="col">Клуб</th>
+                    <th scope="col" aria-label="Игры">И</th>
+                    <th scope="col" aria-label="Победы">В</th>
+                    <th scope="col" aria-label="Поражения">П</th>
+                    <th scope="col" class="goals">Шайбы</th>
+                    <th scope="col" class="form" aria-label="Последние пять игр">Форма</th>
+                    <th scope="col" aria-label="Очки">О</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <p class="legend">
+                И — игры, В — победы, П — поражения, О — очки. Учтены овертаймы и буллиты.<span class="form">
+                  Форма — последние пять игр, самая свежая справа.</span
+                >
+                Данные на 30.12.2026.
+              </p>
+            </div>
+            <aside aria-label="Ахмат-Гранит в сезоне 2026/27">
+              <div class="season"></div>
+              <h3>Последние матчи</h3>
+              <div class="results"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <section id="video" class="block" aria-labelledby="video-title" aria-roledescription="карусель">
+        <div class="wrap">
+          <div class="heading">
+            <h2 id="video-title">Видео клуба</h2>
+            <div class="pager" hidden>
+              <span class="position"></span>
+              <button data-clip-step="-1" aria-label="Предыдущее видео">
+                <svg><use href="/media/icons.svg#arrow-left" /></svg>
+              </button>
+              <button data-clip-step="1" aria-label="Следующее видео">
+                <svg><use href="/media/icons.svg#arrow-right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="broadcast">
+            <div class="screen">
+              <div class="rink">
+                <video
+                  playsinline
+                  preload="none"
+                  controls
+                  aria-label="Борьба у борта. Ахмет Тааев"
+                  poster="/media/clip-14184.webp"
+                  src="/media/clip-14184.mp4"
+                ></video>
+                <button class="play-clip" hidden aria-label="Смотреть видео">
+                  <svg><use href="/media/icons.svg#play" /></svg>
+                </button>
+              </div>
+              <div class="caption" aria-live="polite" aria-atomic="true"></div>
+            </div>
+            <div class="playlist" role="group" aria-label="Выбрать видео"></div>
+          </div>
+          <noscript
+            ><a class="source" href="https://t.me/mhcgranit/14184"
+              >Ахмет Тааев. Борьба у борта · Telegram клуба</a
+            ></noscript
+          >
         </div>
       </section>
       <section class="block" id="news">
@@ -187,7 +275,7 @@
       </section>
       <section id="club" class="block">
         <div class="wrap">
-          <img src="/media/549.png" alt="" loading="lazy" width="148" height="148" />
+          <img src="/media/crest.svg" alt="" loading="lazy" width="148" height="148" />
           <div>
             <h2>О клубе</h2>
             <p>

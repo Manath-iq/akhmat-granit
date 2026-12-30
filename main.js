@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import schedule from './schedule.json'
 import players from './team.json'
+import { ranking, results } from './standings.json'
 
 const $ = (selector) => document.querySelector(selector)
 const $$ = (selector) => document.querySelectorAll(selector)
@@ -11,6 +12,7 @@ const icon = (name) => `<svg aria-hidden="true"><use href="${media}icons.svg#${n
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const { teams, games } = schedule
 const homeId = 549
+const crest = (id) => media + (id === homeId ? 'crest.svg' : `${id}.png`)
 const matchUrl = (game) => `https://rhl.fhr.ru/matchcenter/1432/${game.id}/`
 const playerUrl = (player) => `https://rhl.fhr.ru/players/${player.id}/`
 const dateText = (game, month = 'long') =>
@@ -39,6 +41,7 @@ document.addEventListener('keydown', (e) => {
 })
 
 function show(title, html) {
+  $('video').pause()
   $('#dialog-title').textContent = title
   body.innerHTML = html
   lenis?.stop()
@@ -58,7 +61,7 @@ dialog.onclick = (e) => {
 
 function side(id) {
   const { name, place } = teams[id]
-  return `<span class="side"><img src="${media}${id}.png" alt=""><span><b>${name}</b><small>${place}</small></span></span>`
+  return `<span class="side"><img src="${crest(id)}" alt=""><span><b>${name}</b><small>${place}</small></span></span>`
 }
 function nextIndex() {
   return games.findIndex((game) => Date.parse(game.date) > Date.now())
@@ -97,21 +100,31 @@ function renderMatch(step = 0) {
 }
 renderMatch()
 $$('[data-step]').forEach((button) => (button.onclick = () => renderMatch(Number(button.dataset.step))))
-let touch
-fixture.addEventListener(
-  'touchstart',
-  (e) => {
-    touch = e.touches[0]
-  },
-  { passive: true },
-)
-fixture.addEventListener('touchend', (e) => {
-  if (!touch) return
-  const delta = e.changedTouches[0].clientX - touch.clientX
-  if (Math.abs(delta) > 50 && Math.abs(e.changedTouches[0].clientY - touch.clientY) < 40)
-    renderMatch(-Math.sign(delta))
-  touch = null
-})
+function swipe(element, step) {
+  let touch
+  element.addEventListener(
+    'touchstart',
+    (e) => {
+      touch = e.touches.length === 1 ? e.touches[0] : null
+      // Leave the native seek bar and fullscreen controls to the browser.
+      if (
+        touch &&
+        e.target.tagName === 'VIDEO' &&
+        (document.fullscreenElement || touch.clientY > e.target.getBoundingClientRect().bottom - 64)
+      )
+        touch = null
+    },
+    { passive: true },
+  )
+  element.addEventListener('touchend', (e) => {
+    if (!touch) return
+    const delta = e.changedTouches[0].clientX - touch.clientX
+    if (Math.abs(delta) > 50 && Math.abs(e.changedTouches[0].clientY - touch.clientY) < 40)
+      step(-Math.sign(delta))
+    touch = null
+  })
+}
+swipe(fixture, renderMatch)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) renderMatch()
 })
@@ -149,7 +162,7 @@ function listGames(filter) {
       const date = dateText(game, 'short')
       return `<div class="event">
       <time datetime="${game.date}">${date}<small>${timeText(game)}</small></time>
-      <img src="${media}${rival}.png" alt="">
+      <img src="${crest(rival)}" alt="">
       <div><b>${teams[rival].name}</b><small>${home ? 'Дома' : 'Выезд'} · ${game.city}, ${game.arena}</small></div>
       <div class="event-actions">
         ${Date.parse(game.date) > Date.now() ? `<button data-save="${game.id}" title="Добавить в календарь" aria-label="Добавить в календарь на ${date}">${icon('calendar-plus')}</button>` : ''}
@@ -215,12 +228,215 @@ $$('[data-player]').forEach(
       const [role, height, weight, grip, played, goals, assists, post] = profiles[p.number]
       show(
         `#${p.number} ${p.name}`,
-        `<div class="bio"><img src="${media}${post}.webp" alt="${p.name}"><div>
+        `<div class="bio"><img src="${card.querySelector('img').src}" alt="ИИ-портрет: ${p.name}"><div>
     <h3 class="subhead">${role}</h3><p>${height} см · ${weight} кг · ${grip.toLowerCase()} хват</p>
-    <p>РХЛ 2026/27 · На 25 декабря<br>Матчи: ${played} · Голы: ${goals} · Передачи: ${assists}</p>
+    <p>РХЛ 2026/27 · На 25 декабря</p>
+    <div class="totals"><span><b>${played}</b>Игр</span><span><b>${goals}</b>Голы</span><span><b>${assists}</b>Передачи</span><span><b>${goals + assists}</b>Очки</span></div>
     <a class="more" target="_blank" rel="noopener" href="${playerUrl(p)}">Профиль в РХЛ ${icon('arrow-right-up')}</a>
-    <a class="source" target="_blank" rel="noopener" href="https://t.me/mhcgranit/${post}">Фото: МХК «Ахмат-Гранит»</a></div></div>`,
+    <a class="source" target="_blank" rel="noopener" href="https://t.me/mhcgranit/${post}">ИИ-портрет по фотографии клуба</a></div></div>`,
       )
+    }),
+)
+
+function renderRanking(button, animate = true) {
+  const division = button.dataset.division
+  // The source lists the entire league in tie-break order. Each conference has its own ranks.
+  const rows =
+    division === 'league'
+      ? ranking
+      : ranking.filter((t) => t.conference === division).sort((a, b) => a.rank - b.rank)
+  for (const tab of $$('[data-division]')) tab.setAttribute('aria-pressed', String(tab === button))
+  const table = $('.ranking table')
+  table.setAttribute('aria-label', `РХЛ 2026/27 · ${button.textContent}`)
+  const list = table.tBodies[0]
+  list.innerHTML = rows
+    .map((team, index) => {
+      const form = [...team.form]
+        .map((value) => `<i class="${value === 'В' ? 'win' : 'loss'}">${value}</i>`)
+        .join('')
+      return `<tr ${team.id === homeId ? 'class="ours"' : ''}>
+      <td>${index + 1}</td><th scope="row"><span><img src="${crest(team.id)}" alt="">${team.name}</span></th>
+      <td>${team.played}</td><td>${team.wins}</td><td>${team.losses}</td>
+      <td class="goals">${team.goals.replace('-', ':')}</td><td class="form">${form}</td><td>${team.points}</td></tr>`
+    })
+    .join('')
+  if (animate && !reduced.matches)
+    gsap.from(list.rows, {
+      opacity: 0.45,
+      x: -10,
+      duration: 0.32,
+      stagger: { amount: 0.22 },
+      ease: 'power2.out',
+    })
+}
+function renderSeason() {
+  const club = ranking.find((t) => t.id === homeId)
+  $('.season').innerHTML = `<img src="${crest(homeId)}" alt=""><h3>${club.name}</h3>
+    <p>${club.rank}-е место на Западе</p>
+    <div class="record" style="--won:${(100 * club.wins) / club.played}%" aria-hidden="true"><i></i></div>
+    <div class="totals"><span><b>${club.played}</b>Игр</span><span><b>${club.wins}</b>Побед</span><span><b>${club.losses}</b>Поражений</span><span><b>${club.points}</b>Очков</span></div>`
+  $('.results').innerHTML = results
+    .map((game) => {
+      const scores = game.score.split(':')
+      return `<button class="result"><time datetime="${game.date}">${dateText(game, 'short')}</time>
+      <span>${[game.home, game.away].map((id, i) => `<span><img src="${crest(id)}" alt="">${teams[id].name}<b>${scores[i]}</b></span>`).join('')}</span>
+      ${game.extra ? '<small>Б</small>' : ''}${icon('arrow-right')}</button>`
+    })
+    .join('')
+  $$('.result').forEach(
+    (button, index) =>
+      (button.onclick = () => {
+        const game = results[index]
+        show(
+          `${dateText(game)} 2026`,
+          `<div class="final-score">
+      ${side(game.home)}<strong>${game.score}</strong>${side(game.away)}
+    </div><p>По периодам: ${game.periods.join(' · ')}${game.extra === 'Б' ? '<br>Победа по буллитам' : ''}</p>
+      <a class="more" target="_blank" rel="noopener" href="${matchUrl(game)}protocol/">Протокол матча ${icon('arrow-right-up')}</a>`,
+        )
+      }),
+  )
+}
+renderSeason()
+renderRanking($('[data-division="west"]'), false)
+for (const tab of $$('[data-division]')) tab.onclick = () => renderRanking(tab)
+$('.league-grid').hidden = false
+
+const clips = [
+  {
+    post: 14184,
+    date: '25 дек',
+    time: '0:14',
+    title: 'Ахмет Тааев. Борьба у борта',
+    detail: 'Третий период. При счёте 2:5 Ахмет Тааев проводит силовой приём у скамейки «Динамо-Карелии».',
+  },
+  {
+    post: 14177,
+    date: '25 дек',
+    time: '0:20',
+    title: 'Егор Дубовец забрасывает пятую',
+    detail: 'Егор Дубовец делает счёт 2:5 в третьем периоде. Передачи Никиты Ахметханова и Петра Енина.',
+  },
+  {
+    post: 14156,
+    date: '25 дек',
+    time: '0:24',
+    title: 'Артём Дерябин забивает в меньшинстве',
+    detail:
+      '«Ахмат-Гранит» перехватывает шайбу вчетвером. Артём Дерябин завершает контратаку и удваивает преимущество — 0:2.',
+  },
+  {
+    post: 14087,
+    date: '24 дек',
+    time: '0:11',
+    title: 'Гол капитана Рашида Тесаева',
+    detail:
+      'Никита Ахметханов отдаёт голевую передачу капитану. Тесаев забрасывает вторую шайбу в матче, который закончится со счётом 0:5.',
+  },
+]
+const video = $('.rink video')
+const play = $('.play-clip')
+let currentClip = 0
+$('.playlist').innerHTML = clips
+  .map(
+    (c) => `<button class="clip">
+  <span><img loading="lazy" src="${media}clip-${c.post}.webp" alt=""><small>${c.time}</small></span>
+  <span><time>${c.date} 2026</time>${c.title}</span></button>`,
+  )
+  .join('')
+const playlist = $$('.clip')
+function selectClip(index, direction = 0) {
+  currentClip = (index + clips.length) % clips.length
+  const c = clips[currentClip]
+  video.pause()
+  video.controls = false
+  video.setAttribute('aria-label', c.title)
+  video.poster = `${media}clip-${c.post}.webp`
+  video.src = `${media}clip-${c.post}.mp4`
+  play.hidden = false
+  play.setAttribute('aria-label', `Смотреть: ${c.title}`)
+  playlist.forEach((item, i) => item.setAttribute('aria-pressed', String(i === currentClip)))
+  $('#video .position').textContent = `0${currentClip + 1} / 0${clips.length}`
+  $('.caption').innerHTML =
+    `<h3>${c.title}</h3><p>${c.detail}</p><a href="https://t.me/mhcgranit/${c.post}" target="_blank" rel="noopener">${c.date} 2026 · Telegram клуба ${icon('arrow-right-up')}</a>`
+  if (direction && !reduced.matches)
+    gsap.fromTo(
+      '.screen',
+      { x: Math.sign(direction) * 12, opacity: 0.5 },
+      { x: 0, opacity: 1, duration: 0.32, overwrite: true, ease: 'power2.out' },
+    )
+}
+function stepClip(step) {
+  selectClip(currentClip + step, step)
+}
+function startClip() {
+  const bounds = video.getBoundingClientRect()
+  if (bounds.top < 0 || bounds.bottom > innerHeight) {
+    if (lenis) lenis.scrollTo(video, { offset: -18, immediate: true })
+    else video.scrollIntoView({ block: 'center' })
+  }
+  const focused = document.activeElement === play
+  play.hidden = true
+  video.controls = true
+  if (focused) video.focus({ preventScroll: true })
+  video.play().catch((error) => {
+    if (error.name === 'AbortError') return
+    play.hidden = false
+    play.setAttribute('aria-label', 'Попробовать снова')
+    $('.caption p').textContent = 'Видео не загрузилось. Попробуйте ещё раз или откройте запись в Telegram.'
+  })
+}
+play.onclick = startClip
+playlist.forEach(
+  (item, i) =>
+    (item.onclick = () => {
+      if (i !== currentClip) selectClip(i, i - currentClip)
+      startClip()
+    }),
+)
+$('#video .pager').hidden = false
+for (const arrow of $$('[data-clip-step]')) arrow.onclick = () => stepClip(+arrow.dataset.clipStep)
+swipe($('.screen'), stepClip)
+selectClip(0)
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting && !document.fullscreenElement && !document.pictureInPictureElement) video.pause()
+}).observe(video)
+
+const articles = [
+  'За 24 игры команда набрала 29 очков. У «Ахмат-Гранита» 14 побед, в том числе две по буллитам, и 10 поражений. Разница шайб — 70:66. Выше на одно очко расположились «Тверичи-СШОР» и «Красная Машина Академия».',
+  '26 декабря капитан «Ахмат-Гранита» Рашид Тесаев отмечает двадцатилетие. В этом сезоне нападающий под номером 13 набрал 11 очков в 22 матчах. Одну из пяти шайб он забросил в Кондопоге 24 декабря с передачи Никиты Ахметханова.',
+  'Две игры в Кондопоге принесли команде четыре очка. После сухой победы 5:0 «Ахмат-Гранит» выиграл вторую встречу со счётом 5:3. Артём Дерябин забил в меньшинстве, а в третьем периоде Егор Дубовец отправил в ворота хозяев пятую шайбу.',
+]
+const stories = $$('.story')
+function readStory(index) {
+  show(
+    'Новости',
+    `<article aria-live="polite"></article><div class="pager">
+    <button aria-label="Предыдущая новость">${icon('arrow-left')}</button><span class="position"></span>
+    <button aria-label="Следующая новость">${icon('arrow-right')}</button></div>`,
+  )
+  const article = $('dialog article')
+  const move = (step) => {
+    index = (index + step + stories.length) % stories.length
+    const link = stories[index]
+    article.innerHTML = `<time>${link.querySelector('time').textContent}</time><h3>${link.querySelector('h3').textContent}</h3><p>${articles[index]}</p><a class="more" target="_blank" rel="noopener" href="${link.href}">Публикация клуба ${icon('arrow-right-up')}</a>`
+    $('dialog .position').textContent = `${index + 1} / ${stories.length}`
+    if (step && !reduced.matches)
+      gsap.fromTo(
+        article,
+        { x: step * 12, opacity: 0.35 },
+        { x: 0, opacity: 1, duration: 0.25, overwrite: true },
+      )
+  }
+  move(0)
+  swipe(article, move)
+  $$('dialog .pager button').forEach((button, i) => (button.onclick = () => move(i === 0 ? -1 : 1)))
+}
+stories.forEach(
+  (link, i) =>
+    (link.onclick = (e) => {
+      e.preventDefault()
+      readStory(i)
     }),
 )
 
@@ -279,6 +495,36 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
       scrollTrigger: { trigger: block, start: 'top 94%', once: true },
     })
   }
+  gsap.from('.player b', {
+    x: -46,
+    opacity: 0,
+    duration: 0.52,
+    stagger: 0.09,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: '.players', start: 'top 89%', once: true },
+  })
+  gsap.from('.record i', {
+    scaleX: 0,
+    duration: 1,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: '.season', start: 'top 85%', once: true },
+  })
+  gsap.from('.result', {
+    y: 18,
+    opacity: 0.25,
+    stagger: 0.065,
+    duration: 0.52,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: '.results', start: 'top 90%', once: true },
+  })
+  gsap.from('.clip', {
+    y: 20,
+    opacity: 0.35,
+    stagger: 0.07,
+    duration: 0.55,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: '.playlist', start: 'top 92%', once: true },
+  })
   document.fonts.ready.then(() => ScrollTrigger.refresh())
   return () => {
     gsap.ticker.remove(tick)
