@@ -1,0 +1,1230 @@
+@import '@fontsource-variable/golos-text';
+@import '@fontsource-variable/oswald';
+@import 'lenis/dist/lenis.css';
+
+:root {
+  --accent: #70fb93;
+  --base: #031911;
+  --muted: #a9bcb4;
+  --line: #ffffff30;
+  --athletic: 'Oswald Variable', Impact, sans-serif;
+  --gutter: 6%;
+  color-scheme: dark;
+  font:
+    16px 'Golos Text Variable',
+    Arial,
+    sans-serif;
+  color: #fff;
+  background: var(--base);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+img,
+svg {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+svg {
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+svg use {
+  pointer-events: none;
+}
+a,
+button,
+.watch span {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.25s;
+}
+:focus-visible {
+  outline: 3px solid #36c766;
+  outline-offset: 5px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--base);
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -8rem;
+  z-index: 10;
+  padding: 1rem;
+  background: var(--base);
+}
+.skip:focus {
+  top: 1rem;
+}
+.wrap {
+  width: min(calc(100% - 2 * var(--gutter)), 1660px);
+  margin-inline: auto;
+}
+.hero {
+  --bar: clamp(84px, 7vw, 114px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(max(700px, 53vw), 100svh, 78vw);
+  background: #03180f;
+  padding-bottom: clamp(26px, 3vw, 58px);
+}
+.scene,
+.scene:after,
+.scene picture,
+.spray {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene {
+  z-index: -1;
+  overflow: hidden;
+  background: #02160d;
+}
+.scene picture {
+  top: calc(var(--bar) - 7px);
+  bottom: -3%;
+  transform-origin: 62% 36%;
+}
+.scene picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% top;
+  mask-image: linear-gradient(transparent, #000 6%);
+}
+.scene:after {
+  content: '';
+  background:
+    linear-gradient(to bottom, #00140dc9 0%, transparent 23%, transparent 62%, #01130cc9 99%),
+    linear-gradient(90deg, #00150ec9, transparent 58%);
+}
+.spray i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #effffb;
+  box-shadow: 0 0 4px #93f4ce;
+  border-radius: 90% 15%;
+  opacity: 0;
+}
+header,
+.brand,
+nav,
+.links,
+.links a,
+.actions,
+.watch,
+.watch span,
+.score,
+.controls,
+.fixture,
+.rivals,
+.side,
+.controls button,
+.heading,
+.more,
+footer,
+.dialog-head,
+.dialog-head button,
+.filters,
+.event,
+.event-actions,
+.roster-row {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: var(--bar);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 3;
+}
+.brand {
+  gap: 13px;
+  font: 700 clamp(19px, 1.52vw, 28px)/1 var(--athletic);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand img {
+  width: clamp(56px, 4.7vw, 84px);
+  height: auto;
+  filter: drop-shadow(0 0 0.8px white);
+}
+.brand span {
+  transform: skew(-8deg);
+}
+.brand small {
+  display: block;
+  font:
+    600 0.47em/1.1 'Golos Text Variable',
+    sans-serif;
+  letter-spacing: 0.32em;
+  margin-top: 0.7em;
+  color: #d4e4dc;
+}
+nav {
+  height: 100%;
+  gap: clamp(22px, 3vw, 64px);
+  font-size: clamp(13px, 1.02vw, 18px);
+  font-weight: 600;
+}
+nav a {
+  height: 100%;
+  display: grid;
+  align-items: center;
+  position: relative;
+}
+nav a:after {
+  content: '';
+  height: 3px;
+  position: absolute;
+  inset: auto 0 -1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+nav [aria-current] {
+  color: var(--accent);
+}
+nav [aria-current]:after {
+  transform: none;
+}
+.links {
+  gap: clamp(14px, 1.55vw, 34px);
+}
+.links a {
+  height: 44px;
+  justify-content: center;
+}
+.links svg {
+  width: 23px;
+  height: 23px;
+}
+.league {
+  padding-left: clamp(20px, 2.1vw, 38px);
+  border-left: 1px solid var(--line);
+  margin-left: 0.5vw;
+}
+.league img {
+  width: clamp(36px, 3.2vw, 56px);
+  height: auto;
+}
+.menu-toggle {
+  display: none;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  flex: 1;
+  padding-block: 3.1vw 3.2vw;
+}
+.tag,
+.match-label,
+.credit,
+.player small,
+.story time,
+.role,
+.event small,
+.subhead {
+  font-size: clamp(11px, 0.88vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: 1.55vw;
+}
+.tag:before,
+h2:before {
+  content: '';
+  display: inline-block;
+  background: repeating-linear-gradient(90deg, currentColor 0 22%, transparent 22% 39%);
+  color: var(--accent);
+  width: 29px;
+  height: 16px;
+  transform: skew(-28deg);
+}
+h1 {
+  font-size: min(11vw, 207px);
+  line-height: 0.865;
+  text-transform: uppercase;
+  letter-spacing: -0.014em;
+  font-weight: 900;
+  transform: skewX(-10deg) scaleX(0.77);
+  transform-origin: left center;
+  margin: 0.145em 0 0.27em 0.047em;
+}
+h1 span {
+  display: block;
+  width: fit-content;
+  padding: 0 0.06em 0.02em 0;
+  background: #fff url('/media/grain.webp') repeat;
+  background-clip: text;
+  color: transparent;
+}
+.actions {
+  gap: clamp(24px, 2.6vw, 58px);
+  font-size: clamp(14px, 1.05vw, 19px);
+  font-weight: 650;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6em;
+  background: var(--accent);
+  color: #001d0d;
+  min-height: clamp(56px, 4.4vw, 86px);
+  padding: 0 2em;
+  clip-path: polygon(4.5% 0, 100% 0, 95.5% 100%, 0 100%);
+  font-weight: 750;
+}
+.cta:focus-visible {
+  outline: 0;
+  background: white;
+}
+.cta svg {
+  width: 1.65em;
+  height: 1.65em;
+  transition: transform 0.25s;
+}
+.watch {
+  gap: 13px;
+}
+.watch span,
+.controls button {
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff80;
+  width: clamp(44px, 3.45vw, 66px);
+  aspect-ratio: 1;
+}
+.watch svg {
+  width: 38%;
+  margin-left: 5%;
+}
+.score {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(112deg, #061f17f5, #041b14e6 50%, #09271edf);
+  border: 1px solid #aacdbd52;
+  backdrop-filter: blur(16px);
+  border-radius: 16px;
+  padding: clamp(23px, 2.1vw, 44px) clamp(27px, 2.7vw, 55px);
+  min-height: 128px;
+  gap: 2vw;
+  box-shadow: 0 14px 40px #0002;
+}
+.fixture {
+  flex: 1;
+  min-width: 0;
+  gap: 2vw;
+}
+.match-info {
+  width: 32%;
+  border-right: 1px solid var(--line);
+  padding-right: 1vw;
+  flex-shrink: 0;
+}
+.match-label {
+  color: var(--accent);
+  letter-spacing: 0.105em;
+  font-size: clamp(10px, 0.8vw, 15px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.match-label:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px #63ff9c77;
+}
+.match-info strong {
+  display: block;
+  margin: 0.42em 0;
+  font: 650 clamp(20px, 1.78vw, 34px)/1.1 var(--athletic);
+  text-transform: uppercase;
+}
+.match-info strong small {
+  font-size: 0.61em;
+  color: #d7e5df;
+}
+.match-info strong i {
+  display: inline-block;
+  height: 0.7em;
+  border-left: 1px solid #ffffff66;
+  margin-inline: 0.5em;
+}
+.arena,
+.side small {
+  font-size: clamp(12px, 0.96vw, 18px);
+  color: var(--muted);
+  line-height: 1.35;
+  font-weight: 450;
+}
+.arena {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.arena svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+.rivals {
+  flex: 1;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 42px);
+  min-width: 0;
+}
+.side {
+  gap: 1vw;
+  min-width: 0;
+}
+.side img {
+  width: clamp(48px, 5.25vw, 100px);
+  height: clamp(48px, 5.25vw, 100px);
+}
+.side:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.side b {
+  font: 600 clamp(17px, 1.48vw, 30px)/1.14 var(--athletic);
+  text-transform: uppercase;
+  display: block;
+  text-wrap: balance;
+}
+.side small {
+  display: block;
+  margin-top: 0.5em;
+}
+.vs {
+  font: italic 700 clamp(21px, 1.9vw, 38px)/1 var(--athletic);
+  color: var(--accent);
+  transform: skew(-6deg);
+}
+.controls {
+  gap: 0.65vw;
+}
+.controls button {
+  border-color: #ffffff50;
+}
+.controls svg {
+  width: 55%;
+}
+.block {
+  padding-block: clamp(60px, 7vw, 136px);
+}
+.light {
+  background: #edf2ee;
+  color: #082018;
+  --accent: #007748;
+}
+.heading {
+  justify-content: space-between;
+  margin-bottom: clamp(28px, 3.3vw, 62px);
+}
+h2 {
+  font: 700 clamp(44px, 5.4vw, 102px)/1.07 var(--athletic);
+  text-transform: uppercase;
+  transform: skew(-8deg);
+  letter-spacing: -0.035em;
+}
+h2:before {
+  width: 0.42em;
+  height: 0.69em;
+  transform: skew(-12deg);
+  margin: 0 0.25em 0 0.08em;
+}
+.more {
+  gap: 0.8em;
+  font-weight: 650;
+  font-size: clamp(14px, 1.1vw, 18px);
+  white-space: nowrap;
+}
+.more svg,
+.story svg {
+  color: var(--accent);
+  transition: transform 0.25s;
+}
+.players {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25vw;
+}
+.player {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #003529;
+  color: white;
+  aspect-ratio: 0.79;
+  display: flex;
+  align-items: flex-end;
+  padding: 8%;
+}
+.player img,
+.player:after {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+.player img {
+  object-fit: cover;
+  object-position: center top;
+  height: 82%;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  mask-image: linear-gradient(black 74%, transparent);
+}
+.player:after {
+  content: '';
+  background:
+    linear-gradient(transparent 35%, #011c1280 58%, #011c12 81%),
+    linear-gradient(130deg, #003c28a6, transparent 45%);
+}
+.player b {
+  position: absolute;
+  top: 3%;
+  left: 6%;
+  font: 700 clamp(38px, 4.7vw, 90px)/1.1 var(--athletic);
+  transform: skew(-9deg);
+  color: #83ffa6;
+  letter-spacing: -0.045em;
+}
+.player div {
+  font: 600 clamp(18px, 1.82vw, 35px)/1.22 var(--athletic);
+  text-transform: uppercase;
+}
+.player small {
+  display: block;
+  color: #a6e4c4;
+  margin-bottom: 0.6em;
+  font:
+    550 clamp(10px, 0.75vw, 14px)/1.4 'Golos Text Variable',
+    sans-serif;
+  letter-spacing: 0.07em;
+}
+.credit {
+  margin-top: 22px;
+  color: #4f655c;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 450;
+}
+.credit a,
+footer span a,
+.source {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.story {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 18% 1fr auto;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-block: 2.5vw;
+}
+.story:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.story time {
+  color: var(--muted);
+}
+h3 {
+  font-size: clamp(21px, 2.05vw, 40px);
+  font-weight: 570;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.story svg {
+  width: 2.5vw;
+  height: 2.5vw;
+}
+#club {
+  background: #0b3023 url('/media/grain.webp');
+  background-blend-mode: multiply;
+}
+#club .wrap {
+  display: flex;
+  gap: 9%;
+  align-items: center;
+  justify-content: center;
+}
+#club img {
+  width: clamp(130px, 17vw, 270px);
+  height: auto;
+  transform: rotate(-8deg);
+}
+#club p {
+  max-width: 60ch;
+  margin-block: 1.35em;
+  font-size: clamp(16px, 1.36vw, 24px);
+  line-height: 1.55;
+  color: #d2e7db;
+}
+footer {
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 42px;
+}
+footer span {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  color: inherit;
+  background: #062217;
+  width: min(820px, 94%);
+  max-height: 88svh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #000e0ac9;
+  backdrop-filter: blur(7px);
+}
+.dialog-head {
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  padding: 26px 5%;
+  background: #062217;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.dialog-head h2 {
+  font-size: clamp(27px, 4vw, 46px);
+}
+.dialog-head button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dialog-head svg {
+  width: 36px;
+  height: 36px;
+}
+.dialog-body {
+  padding: 24px 5% 32px;
+}
+.dialog-body p {
+  color: #bfd1c8;
+  line-height: 1.6;
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+.filters {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.filters button {
+  padding: 10px 16px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.filters [aria-pressed='true'] {
+  color: var(--base);
+  background: var(--accent);
+}
+.event,
+.roster-row {
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.event time {
+  width: 75px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  font: 600 20px/1.25 var(--athletic);
+}
+.event small {
+  display: block;
+  letter-spacing: 0;
+  font:
+    450 13px 'Golos Text Variable',
+    sans-serif;
+  text-transform: none;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.event img {
+  width: 46px;
+  height: 46px;
+}
+.event-actions {
+  margin-left: auto;
+  gap: 4px;
+}
+.event-actions > * {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.subhead {
+  margin-block: 28px 14px;
+  color: var(--accent);
+}
+.roster-row b {
+  color: var(--accent);
+  width: 40px;
+}
+.roster-row svg {
+  margin-left: auto;
+}
+.bio {
+  display: grid;
+  grid-template-columns: 38% auto;
+  gap: 6%;
+  align-items: center;
+}
+.bio img {
+  width: 100%;
+  border-radius: 8px;
+}
+.bio .subhead {
+  margin-top: 0;
+}
+.source {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 26px;
+}
+@media (hover: hover) {
+  nav a:hover:after {
+    transform: none;
+  }
+  nav a:hover,
+  .links a:hover,
+  .watch:hover,
+  .story:hover,
+  .more:hover,
+  .roster-row:hover,
+  .fixture:hover strong,
+  .dialog-head button:hover {
+    color: var(--accent);
+  }
+  .cta:hover {
+    background: #a4ffbb;
+    transform: translateY(-3px);
+  }
+  .cta:hover svg,
+  .story:hover svg,
+  .more:hover svg {
+    transform: translate(3px, -3px);
+  }
+  .controls button:hover,
+  .watch:hover span,
+  .event-actions > *:hover {
+    color: var(--base);
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .player:hover img {
+    transform: scale(1.055);
+  }
+}
+@media (max-width: 1100px) {
+  :root {
+    --gutter: 4%;
+  }
+  .hero {
+    --bar: 82px;
+  }
+  .scene picture img {
+    object-position: 51% top;
+  }
+  .score {
+    gap: 16px;
+    padding: 22px;
+  }
+  .side b {
+    font-size: 16px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .fixture {
+    gap: 12px;
+  }
+  .rivals {
+    gap: 14px;
+  }
+  .match-info {
+    width: 31%;
+  }
+  .match-info strong {
+    font-size: 19px;
+  }
+  .player div {
+    font-size: 1.95vw;
+  }
+  .player small {
+    letter-spacing: 0.02em;
+  }
+}
+@media (max-width: 920px) {
+  .hero {
+    min-height: max(730px, 95vw);
+    --bar: 78px;
+  }
+  .scene picture {
+    bottom: 8%;
+  }
+  .scene picture img {
+    mask-image: linear-gradient(transparent, #000 6%, #000 82%, transparent);
+  }
+  .scene:after {
+    background: linear-gradient(85deg, #00150ed9, #00150e80 43%, transparent 66%);
+  }
+  .watch {
+    text-shadow: 0 1px 5px #000;
+  }
+  nav {
+    gap: 18px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .brand img {
+    width: 49px;
+  }
+  .links {
+    gap: 12px;
+  }
+  .links svg {
+    width: 21px;
+  }
+  .league {
+    display: none !important;
+  }
+  .actions {
+    gap: 16px;
+    font-size: 13px;
+  }
+  .cta {
+    padding: 0 1.45em;
+    min-height: 50px;
+    gap: 0.8em;
+  }
+  .watch {
+    gap: 8px;
+  }
+  .tag {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .tag:before {
+    height: 13px;
+    width: 23px;
+  }
+  .score {
+    padding: 20px;
+    gap: 10px;
+    min-height: 116px;
+  }
+  .match-info {
+    width: 35%;
+  }
+  .side {
+    flex-direction: column !important;
+    text-align: center;
+    flex: 1;
+    gap: 5px;
+  }
+  .side img {
+    width: 44px;
+    height: 44px;
+  }
+  .side b {
+    font-size: 14px;
+  }
+  .side small {
+    display: none;
+  }
+  .side:last-child {
+    text-align: center;
+  }
+  .rivals {
+    gap: 5px;
+  }
+  .players {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .player {
+    aspect-ratio: 0.96;
+  }
+  .player div {
+    font-size: 3.3vw;
+  }
+  .player b {
+    font-size: 7vw;
+  }
+  .player small {
+    font-size: 12px;
+  }
+  .player img {
+    height: 90%;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: #052418;
+    height: auto;
+    padding: 10px 24px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 18px 50px #00140dc9;
+  }
+  nav.open {
+    display: block;
+  }
+  nav a {
+    padding: 17px 0;
+    font-size: 17px;
+  }
+  nav a:after {
+    height: 1px;
+  }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+  }
+  .menu-toggle svg {
+    width: 30px;
+    height: 30px;
+  }
+  .links {
+    gap: 18px;
+  }
+}
+@media (max-width: 650px) {
+  :root {
+    --gutter: 5%;
+  }
+  .hero {
+    --bar: 72px;
+    min-height: max(100svh, 764px);
+    padding-bottom: 20px;
+  }
+  .brand img {
+    width: 46px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .scene picture {
+    top: 63px;
+    height: min(109vw, 57svh, 600px);
+    min-height: 315px;
+    bottom: auto;
+  }
+  .scene picture img {
+    object-position: 49% 0;
+    mask-image: linear-gradient(transparent, #000 8%, #000 59%, transparent 99%);
+  }
+  .scene:after {
+    background:
+      linear-gradient(30deg, #02170f 28%, transparent 61%), linear-gradient(90deg, #02170f55, transparent 65%);
+  }
+  .intro {
+    padding: clamp(204px, 56vw, 350px) 0 26px;
+    justify-content: flex-end;
+  }
+  h1 {
+    font-size: clamp(69px, 20vw, 117px);
+    margin: 0.17em 0 0.32em 0.03em;
+    transform: skew(-10deg) scaleX(0.86);
+  }
+  .tag {
+    font-size: clamp(9px, 2.6vw, 13px);
+    margin-left: 2.5vw;
+    text-shadow: 0 1px 5px #000;
+  }
+  .actions {
+    gap: clamp(13px, 4.5vw, 30px);
+    font-size: clamp(12px, 3.25vw, 16px);
+  }
+  .cta {
+    min-height: 49px;
+  }
+  .watch span {
+    width: 39px;
+  }
+  .score {
+    min-height: 156px;
+    padding: 16px 18px;
+    border-radius: 12px;
+  }
+  .fixture {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .match-info {
+    width: 100%;
+    border: 0;
+    padding: 0 81px 0 0;
+  }
+  .match-info strong {
+    font-size: 19px;
+    margin: 0.3em 0;
+  }
+  .match-label {
+    font-size: 9px;
+  }
+  .arena {
+    font-size: 11px;
+  }
+  .controls {
+    position: absolute;
+    right: 14px;
+    top: 24px;
+    gap: 5px;
+  }
+  .controls button {
+    width: 38px;
+  }
+  .rivals {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    gap: 8px;
+  }
+  .side {
+    flex-direction: row !important;
+    gap: 8px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .side:last-child {
+    flex-direction: row-reverse !important;
+    text-align: right;
+  }
+  .side img {
+    width: clamp(32px, 9vw, 46px);
+    height: clamp(32px, 9vw, 46px);
+  }
+  .side b {
+    font-size: clamp(13px, 3.3vw, 17px);
+  }
+  .vs {
+    font-size: 16px;
+  }
+  h2 {
+    font-size: clamp(33px, 8.5vw, 48px);
+  }
+  .more {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .more svg {
+    width: 20px;
+  }
+  .players {
+    gap: 10px;
+  }
+  .player {
+    aspect-ratio: 0.73;
+  }
+  .player b {
+    font-size: 10vw;
+  }
+  .player div {
+    font-size: 4.2vw;
+  }
+  .player small {
+    font-size: 9px;
+    min-height: 2.5em;
+    display: flex;
+    align-items: end;
+  }
+  .player img {
+    height: 77%;
+  }
+  .story {
+    grid-template-columns: 1fr auto;
+    padding-block: 24px;
+    gap: 8px;
+  }
+  .story time {
+    grid-column: 1/-1;
+  }
+  .story svg {
+    width: 25px;
+    height: 25px;
+  }
+  .story h3 {
+    font-size: 19px;
+  }
+  #club .wrap {
+    display: block;
+  }
+  #club img {
+    float: right;
+    width: 80px;
+    margin-left: 15px;
+  }
+  footer {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  footer span {
+    font-size: 11px;
+  }
+  .event {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .event time {
+    font-size: 16px;
+    width: 48px;
+  }
+  .event small {
+    font-size: 11px;
+  }
+  .event img {
+    display: none;
+  }
+  .event-actions > * {
+    width: 36px;
+    height: 36px;
+  }
+  .event-actions svg {
+    width: 20px;
+  }
+  .filters button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .bio {
+    display: block;
+  }
+  .bio img {
+    max-width: 230px;
+    margin-bottom: 24px;
+  }
+  .dialog-body p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .hero {
+    --bar: 65px;
+    min-height: 715px;
+  }
+  .links {
+    gap: 12px;
+  }
+  .actions {
+    gap: 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .watch span {
+    width: 32px;
+  }
+  .cta {
+    padding-inline: 1.2em;
+  }
+  .match-info strong {
+    font-size: 16px;
+  }
+  .score {
+    padding: 14px 12px;
+  }
+  .rivals {
+    gap: 4px;
+  }
+  .side {
+    gap: 5px;
+  }
+  .side b {
+    font-size: 12px;
+  }
+  .heading .more {
+    font-size: 11px;
+  }
+  .player div {
+    font-size: 4vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

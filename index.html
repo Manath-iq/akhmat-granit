@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#031910" />
+    <meta
+      name="description"
+      content="МХК «Ахмат-Гранит», Грозный. Календарь РХЛ 2026/27, команда, статистика и новости. Неофициальный проект для болельщиков."
+    />
+    <title>МХК «Ахмат-Гранит» — Грозный | РХЛ 2026/27</title>
+    <link rel="icon" href="/media/549.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <noscript
+      ><style>
+        .menu-toggle {
+          display: none;
+        }
+        @media (max-width: 760px) {
+          header.wrap {
+            flex-wrap: wrap;
+            height: auto;
+            padding-top: 10px;
+          }
+          nav#navigation {
+            display: flex;
+            position: static;
+            width: 100%;
+            padding: 0;
+            gap: 0;
+            justify-content: space-between;
+            box-shadow: none;
+            background: transparent;
+            border: 0;
+          }
+          nav#navigation a {
+            font-size: 12px;
+          }
+        }
+      </style></noscript
+    >
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#team">К содержанию</a>
+    <main>
+      <section class="hero" id="home" aria-labelledby="title">
+        <div class="scene" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 650px)" srcset="/media/ice-small.webp" />
+            <img src="/media/ice.webp" fetchpriority="high" width="1672" height="941" alt="" />
+          </picture>
+          <div class="spray"></div>
+        </div>
+        <header class="wrap">
+          <a class="brand" href="#home" aria-label="Ахмат-Гранит, на главную">
+            <img width="68" height="68" src="/media/549.png" alt="" />
+            <span>Ахмат-Гранит<small>Грозный</small></span>
+          </a>
+          <nav id="navigation" aria-label="Основное меню">
+            <a href="#home" aria-current="page">Главная</a>
+            <a href="https://rhl.fhr.ru/teams/74/calendar/" data-calendar>Матчи</a>
+            <a href="#team">Команда</a>
+            <a href="#news">Новости</a>
+            <a href="#club">Клуб</a>
+          </nav>
+          <div class="links">
+            <a href="https://vk.ru/mhc_granit" target="_blank" rel="noopener" aria-label="Клуб во ВКонтакте"
+              ><svg><use href="/media/icons.svg#vk" /></svg
+            ></a>
+            <a href="https://t.me/mhcgranit" target="_blank" rel="noopener" aria-label="Telegram клуба"
+              ><svg><use href="/media/icons.svg#telegram" /></svg
+            ></a>
+            <a class="league" href="https://rhl.fhr.ru/teams/74/" target="_blank" rel="noopener"
+              ><img src="/media/rhl.svg" width="40" height="45" alt="Российская хоккейная лига"
+            /></a>
+            <button class="menu-toggle" aria-label="Меню" aria-controls="navigation" aria-expanded="false">
+              <svg><use href="/media/icons.svg#hamburger-menu" /></svg>
+            </button>
+          </div>
+        </header>
+        <div class="intro wrap">
+          <p class="tag">Молодёжный хоккейный клуб</p>
+          <h1 id="title" aria-label="Ахмат-Гранит">
+            <span aria-hidden="true">Ахмат</span><span aria-hidden="true">Гранит</span>
+          </h1>
+          <div class="actions">
+            <a class="cta" href="https://rhl.fhr.ru/teams/74/calendar/" data-calendar
+              >Календарь матчей <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+            ></a>
+            <a
+              class="watch"
+              href="https://t.me/mhcgranit/14194"
+              target="_blank"
+              rel="noopener"
+              aria-label="Смотреть видео клуба в Telegram"
+              ><span
+                ><svg><use href="/media/icons.svg#play" /></svg></span
+              >Видео клуба</a
+            >
+          </div>
+        </div>
+        <div class="score wrap" id="matches" role="region" aria-label="Матчи клуба">
+          <a
+            class="fixture"
+            href="https://rhl.fhr.ru/teams/74/calendar/"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span class="match-info"
+              ><span class="match-label">Январь 2027</span
+              ><strong>14 января <i></i>18:00 <small>МСК</small></strong
+              ><span class="arena">Грозный, «Ахмат-Арена»</span></span
+            >
+            <span class="rivals"
+              ><span class="side"><img src="/media/549.png" alt="" /><b>Ахмат-Гранит</b></span
+              ><span class="vs">VS</span
+              ><span class="side"><img src="/media/557.png" alt="" /><b>Динамо-Карелия</b></span></span
+            >
+          </a>
+          <div class="controls" hidden>
+            <button aria-label="Предыдущий матч" data-step="-1">
+              <svg><use href="/media/icons.svg#arrow-left" /></svg>
+            </button>
+            <button aria-label="Следующий матч" data-step="1">
+              <svg><use href="/media/icons.svg#arrow-right" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="team" class="block light">
+        <div class="wrap">
+          <div class="heading">
+            <h2>Команда</h2>
+            <a class="more" data-roster href="https://rhl.fhr.ru/matchcenter/1432/905423/protocol/"
+              >Заявка на матч <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+            ></a>
+          </div>
+          <div class="players">
+            <a class="player" href="https://rhl.fhr.ru/players/42719/" data-player="13"
+              ><img loading="lazy" src="/media/14196.webp" alt="" /><b>13</b>
+              <div><small>Нападающий · Капитан</small>Рашид Тесаев</div></a
+            >
+            <a class="player" href="https://rhl.fhr.ru/players/46871/" data-player="17"
+              ><img loading="lazy" src="/media/13734.webp" alt="" /><b>17</b>
+              <div><small>Нападающий</small>Арсений Ткаченко</div></a
+            >
+            <a class="player" href="https://rhl.fhr.ru/players/45240/" data-player="88"
+              ><img loading="lazy" src="/media/13633.webp" alt="" /><b>88</b>
+              <div><small>Защитник</small>Никита Солдатов</div></a
+            >
+            <a class="player" href="https://rhl.fhr.ru/players/47054/" data-player="14"
+              ><img loading="lazy" src="/media/13760.webp" alt="" /><b>14</b>
+              <div><small>Нападающий</small>Артём Дерябин</div></a
+            >
+          </div>
+          <p class="credit">
+            Фото: <a href="https://t.me/mhcgranit">МХК «Ахмат-Гранит»</a> · Заявка на 25 декабря 2026 года
+          </p>
+        </div>
+      </section>
+      <section class="block" id="news">
+        <div class="wrap">
+          <div class="heading">
+            <h2>Новости</h2>
+            <a class="more" href="https://t.me/s/mhcgranit" target="_blank" rel="noopener"
+              >Все новости <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+            ></a>
+          </div>
+          <a class="story" href="https://t.me/mhcgranit/14198" target="_blank" rel="noopener"
+            ><time datetime="2026-12-26">26 дек 2026</time>
+            <h3>«Ахмат-Гранит» завершает год на шестом месте на Западе</h3>
+            <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+          ></a>
+          <a class="story" href="https://t.me/mhcgranit/14196" target="_blank" rel="noopener"
+            ><time datetime="2026-12-26">26 дек 2026</time>
+            <h3>Капитану команды Рашиду Тесаеву исполнилось 20 лет</h3>
+            <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+          ></a>
+          <a class="story" href="https://t.me/mhcgranit/14193" target="_blank" rel="noopener"
+            ><time datetime="2026-12-25">25 дек 2026</time>
+            <h3>5:3 в Кондопоге. Вторая победа над «Динамо-Карелией»</h3>
+            <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="club" class="block">
+        <div class="wrap">
+          <img src="/media/549.png" alt="" loading="lazy" width="148" height="148" />
+          <div>
+            <h2>О клубе</h2>
+            <p>
+              «Ахмат-Гранит» представляет Грозный в Западной конференции Российской хоккейной лиги. Клуб
+              основан в 2023 году в Чехове. Летом 2026 года команда переехала в Чеченскую Республику.
+            </p>
+            <p>Главный тренер — Игорь Федоров. Капитан — Рашид Тесаев.</p>
+            <a class="more" href="https://rhl.fhr.ru/teams/74/" target="_blank" rel="noopener"
+              >Профиль в РХЛ <svg><use href="/media/icons.svg#arrow-right-up" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span
+        >Неофициальный проект · Сезон 2026/27<br />Данные на 30.12.2026 ·
+        <a href="https://rhl.fhr.ru/teams/74/">РХЛ</a> и
+        <a href="https://t.me/mhcgranit">пресс-служба клуба</a></span
+      >
+      <a class="more" href="#home"
+        >Наверх <svg><use href="/media/icons.svg#arrow-up" /></svg
+      ></a>
+    </footer>
+    <dialog aria-labelledby="dialog-title" data-lenis-prevent>
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button aria-label="Закрыть" autofocus>
+          <svg><use href="/media/icons.svg#close-circle" /></svg>
+        </button>
+      </div>
+      <div class="dialog-body"></div>
+    </dialog>
+  </body>
+</html>
